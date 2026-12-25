@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 #[Fillable([
     'user_id',
@@ -73,6 +74,38 @@ class Employee extends Model
     public function directReports(): HasMany
     {
         return $this->hasMany(self::class, 'manager_id');
+    }
+
+    /**
+     * @return HasMany<AttendanceSession, $this>
+     */
+    public function attendanceSessions(): HasMany
+    {
+        return $this->hasMany(AttendanceSession::class);
+    }
+
+    /**
+     * @return HasOne<AttendanceSession, $this>
+     */
+    public function activeAttendanceSession(): HasOne
+    {
+        return $this->hasOne(AttendanceSession::class)->whereNotNull('active_flag');
+    }
+
+    /**
+     * @return HasMany<BreakSession, $this>
+     */
+    public function breakSessions(): HasMany
+    {
+        return $this->hasMany(BreakSession::class);
+    }
+
+    /**
+     * @return HasMany<AttendanceCorrectionRequest, $this>
+     */
+    public function attendanceCorrectionRequests(): HasMany
+    {
+        return $this->hasMany(AttendanceCorrectionRequest::class);
     }
 
     /**

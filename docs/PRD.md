@@ -14,9 +14,15 @@
 - Read-only, filterable Admin audit log viewer.
 - Responsive Inertia/React/TypeScript application shell with live `Asia/Kolkata` clock display.
 
+## Current Phase Status — Weekend 2 (Implemented)
+- Attendance clock-in/clock-out (`office`/`remote`) with server-generated UTC timestamps & IST `work_date`.
+- Break management (start/end with type, active break status, single active break constraint, strict Option B clock-out block during active break).
+- Date-filtered personal attendance history & session detail view (break history, immutable event timeline, correction history).
+- Admin/Manager team attendance view with employee, date range, and status filters.
+- Attendance correction requests (employee reason required, IST→UTC conversion) & Manager/Admin approval/rejection preserving original events (Option A).
+
 ## Upcoming Phases
-- **M2:** Department CRUD & Work Schedules.
-- **M3:** Attendance (clock in/out, office/remote) & Break Management.
+- **M3:** Work Schedules.
 - **M4:** Projects & Task Management.
 - **M5:** Task Time Tracking (single non-ended timer per employee).
 - **M6:** Daily Work Reports & Correction/Approval Workflow.

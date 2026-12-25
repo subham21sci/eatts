@@ -51,3 +51,15 @@ export function formatDateOnly(dateString: string | null | undefined): string {
         day: '2-digit',
     }).format(new Date(Date.UTC(year, month - 1, day)));
 }
+
+export function formatDuration(totalSeconds: number): string {
+    const safeSeconds = Math.max(0, Math.floor(totalSeconds));
+    const hours = Math.floor(safeSeconds / 3600);
+    const minutes = Math.floor((safeSeconds % 3600) / 60);
+    const seconds = safeSeconds % 60;
+
+    return [hours, minutes, seconds]
+        .map((unit) => String(unit).padStart(2, '0'))
+        .join(':');
+}
+

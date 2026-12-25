@@ -27,4 +27,14 @@ Public registration (`/register`) is **disabled** (`404`).
 | GET | `/employees/{employee}/edit` | `employees.edit` | `EmployeePolicy::update` (Admin) |
 | PUT/PATCH | `/employees/{employee}` | `employees.update` | `UpdateEmployeeRequest` + Admin |
 | POST | `/employees/{employee}/deactivate` | `employees.deactivate` | `EmployeePolicy::deactivate` (Admin, not self, active only) |
+| GET | `/attendance` | `attendance.index` | `AttendanceSessionPolicy::viewOwn` |
+| POST | `/attendance/clock-in` | `attendance.clock-in` | `ClockInRequest` (`trackOwn`; server timestamp) |
+| POST | `/attendance/clock-out` | `attendance.clock-out` | `AttendanceSessionPolicy::trackOwn` (blocks if break active) |
+| POST | `/attendance/breaks/start` | `attendance.breaks.start` | `StartBreakRequest` (`trackOwn`) |
+| POST | `/attendance/breaks/end` | `attendance.breaks.end` | `AttendanceSessionPolicy::trackOwn` |
+| GET | `/attendance/team` | `attendance.team` | `AttendanceSessionPolicy::viewTeam` (Admin all, Manager team) |
+| GET | `/attendance/corrections` | `attendance.corrections.index` | `AttendanceCorrectionRequestPolicy::viewQueue` |
+| POST | `/attendance/{attendanceSession}/corrections` | `attendance.corrections.store` | `StoreCorrectionRequest` (own completed session) |
+| POST | `/attendance/corrections/{correction}/decide` | `attendance.corrections.decide` | `DecideCorrectionRequest` (Admin/Manager, not self) |
+| GET | `/attendance/{attendanceSession}` | `attendance.show` | `AttendanceSessionPolicy::view` |
 | GET | `/audit-logs` | `audit-logs.index` | `AuditLogPolicy::viewAny` (Admin) |

@@ -18,6 +18,14 @@ enum PermissionName: string
     case DepartmentsView = 'departments.view';
     case DepartmentsManage = 'departments.manage';
 
+    case AttendanceTrackOwn = 'attendance.track_own';
+    case AttendanceViewOwn = 'attendance.view_own';
+    case AttendanceViewTeam = 'attendance.view_team';
+    case AttendanceViewAny = 'attendance.view_any';
+    case AttendanceCorrectionsRequest = 'attendance.corrections_request';
+    case AttendanceCorrectionsReviewTeam = 'attendance.corrections_review_team';
+    case AttendanceCorrectionsReviewAny = 'attendance.corrections_review_any';
+
     case AuditLogsView = 'audit_logs.view';
 
     /**

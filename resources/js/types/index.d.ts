@@ -121,3 +121,68 @@ export interface AuditLogItem {
     ip_address: string | null;
     created_at: string | null;
 }
+
+export type AttendanceStatus = 'clocked_in' | 'on_break' | 'clocked_out';
+export type BreakType = 'general' | 'lunch' | 'short';
+export type CorrectionType = 'clock_in' | 'clock_out' | 'work_mode' | 'full_session';
+export type CorrectionStatus = 'pending' | 'approved' | 'rejected';
+
+export interface BreakItem {
+    id: number;
+    break_type: BreakType;
+    started_at: string;
+    ended_at: string | null;
+    duration_seconds: number;
+}
+
+export interface AttendanceEventItem {
+    id: number;
+    event_type: string;
+    source: string;
+    occurred_at: string;
+    actor_name: string | null;
+    correction_request_id: number | null;
+    metadata: Record<string, unknown> | null;
+}
+
+export interface AttendanceHistoryItem {
+    id: number;
+    work_date: string;
+    work_mode: WorkMode;
+    status: AttendanceStatus;
+    clocked_in_at: string;
+    clocked_out_at: string | null;
+    total_break_seconds: number;
+    net_work_seconds: number;
+    breaks_count: number;
+    pending_corrections_count?: number;
+}
+
+export interface TeamAttendanceItem extends AttendanceHistoryItem {
+    employee_code: string;
+    employee_name: string;
+    department: string | null;
+}
+
+export interface CorrectionItem {
+    id: number;
+    attendance_session_id?: number;
+    employee_code?: string;
+    employee_name?: string;
+    work_date?: string;
+    correction_type: CorrectionType;
+    original_clock_in_at: string;
+    original_clock_out_at: string | null;
+    original_work_mode: WorkMode;
+    requested_clock_in_at: string | null;
+    requested_clock_out_at: string | null;
+    requested_work_mode: WorkMode | null;
+    reason: string;
+    status: CorrectionStatus;
+    created_at: string | null;
+    decided_by: string | null;
+    decision_note: string | null;
+    decided_at: string | null;
+    can_review?: boolean;
+}
+

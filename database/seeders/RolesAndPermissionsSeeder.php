@@ -33,6 +33,11 @@ class RolesAndPermissionsSeeder extends Seeder
             PermissionName::EmployeesViewTeam->value,
             PermissionName::EmployeesViewOwn->value,
             PermissionName::DepartmentsView->value,
+            PermissionName::AttendanceTrackOwn->value,
+            PermissionName::AttendanceViewOwn->value,
+            PermissionName::AttendanceViewTeam->value,
+            PermissionName::AttendanceCorrectionsRequest->value,
+            PermissionName::AttendanceCorrectionsReviewTeam->value,
         ]);
 
         $employee = Role::firstOrCreate(['name' => RoleName::Employee->value, 'guard_name' => 'web']);
@@ -40,6 +45,9 @@ class RolesAndPermissionsSeeder extends Seeder
             PermissionName::DashboardView->value,
             PermissionName::EmployeesViewOwn->value,
             PermissionName::DepartmentsView->value,
+            PermissionName::AttendanceTrackOwn->value,
+            PermissionName::AttendanceViewOwn->value,
+            PermissionName::AttendanceCorrectionsRequest->value,
         ]);
 
         app(PermissionRegistrar::class)->forgetCachedPermissions();

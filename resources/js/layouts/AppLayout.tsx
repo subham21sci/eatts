@@ -1,12 +1,15 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import {
     AlertCircle,
+    CalendarClock,
     CheckCircle2,
+    ClipboardCheck,
     Clock3,
     LayoutDashboard,
     LogOut,
     Menu,
     ShieldCheck,
+    UserCheck,
     Users,
     X,
 } from 'lucide-react';
@@ -39,22 +42,52 @@ export function AppLayout({ title, children }: AppLayoutProps) {
     const canViewEmployees =
         permissions.includes('employees.view_any') ||
         permissions.includes('employees.view_team');
+    const canViewOwnAttendance =
+        permissions.includes('attendance.view_own') && user?.employee !== null;
+    const canViewTeamAttendance =
+        permissions.includes('attendance.view_any') ||
+        permissions.includes('attendance.view_team');
+    const canReviewCorrections =
+        permissions.includes('attendance.corrections_review_any') ||
+        permissions.includes('attendance.corrections_review_team');
     const canViewAuditLogs = permissions.includes('audit_logs.view');
 
     const navigation = [
         { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard, visible: true },
+        { name: 'Attendance', href: '/attendance', icon: Clock3, visible: canViewOwnAttendance },
+        {
+            name: 'Team Attendance',
+            href: '/attendance/team',
+            icon: CalendarClock,
+            visible: canViewTeamAttendance,
+        },
+        {
+            name: 'Corrections',
+            href: '/attendance/corrections',
+            icon: ClipboardCheck,
+            visible: canReviewCorrections,
+        },
         { name: 'Employees', href: '/employees', icon: Users, visible: canViewEmployees },
         {
             name: 'My Profile',
             href: user?.employee ? `/employees/${user.employee.id}` : '/dashboard',
-            icon: Users,
+            icon: UserCheck,
             visible: !canViewEmployees && user?.employee !== null,
         },
         { name: 'Audit Logs', href: '/audit-logs', icon: ShieldCheck, visible: canViewAuditLogs },
     ].filter((item) => item.visible);
 
-    const isActive = (href: string) =>
-        url === href || (href !== '/dashboard' && url.startsWith(`${href}/`));
+    const isActive = (href: string) => {
+        if (href === '/attendance') {
+            return (
+                url === '/attendance' ||
+                url.startsWith('/attendance?') ||
+                (/^\/attendance\/\d+/.test(url) && !url.startsWith('/attendance/team'))
+            );
+        }
+
+        return url === href || (href !== '/dashboard' && url.startsWith(`${href}/`));
+    };
 
     const primaryRole = user?.roles[0] ?? 'employee';
 

@@ -15,11 +15,17 @@
 - `audit_logs`: `id`, `actor_user_id` (nullable FK `users` RESTRICT), `event` (indexed), `auditable_type`, `auditable_id`, `old_values` (JSON), `new_values` (JSON), `ip_address`, `user_agent`, `created_at` (`DATETIME(6)`, indexed). Composite indexes: `(auditable_type, auditable_id)`, `(actor_user_id, created_at)`.
 - Spatie Permission tables: `roles`, `permissions`, `model_has_roles`, `model_has_permissions`, `role_has_permissions`.
 
+## Weekend 2 Tables (Implemented)
+- `attendance_sessions`: `id`, `employee_id` (FK `employees` `RESTRICT`), `work_date` (`DATE`, IST clock-in date), `work_mode`, `status` (`clocked_in`/`on_break`/`clocked_out`), `clocked_in_at` (`DATETIME(6)` UTC), `clocked_out_at` (`DATETIME(6)` UTC nullable), `total_break_seconds`, `net_work_seconds`, `active_flag` (`TINYINT UNSIGNED` nullable; `UNIQUE (employee_id, active_flag)`).
+- `break_sessions`: `id`, `attendance_session_id` (FK `attendance_sessions` `RESTRICT`), `employee_id` (FK `employees` `RESTRICT`), `break_type`, `started_at` (`DATETIME(6)`), `ended_at` (`DATETIME(6)` nullable), `duration_seconds`, `active_flag` (`UNIQUE (attendance_session_id, active_flag)`).
+- `attendance_correction_requests`: `id`, `attendance_session_id`, `employee_id`, `correction_type`, `original_*` snapshots, `requested_*` UTC values, `reason`, `status` (`pending`/`approved`/`rejected`).
+- `attendance_events`: append-only (`created_at` only, no `updated_at`), `event_type`, `source` (`employee`/`system`/`correction`), `occurred_at` (`DATETIME(6)` UTC), `actor_user_id`, nullable `correction_request_id` (`RESTRICT`), `metadata` JSON.
+- `approvals`: polymorphic approval ledger (`approvable_type`, `approvable_id`, `requested_by`, `decided_by`, `status`, `decision_note`, `decided_at` `DATETIME(6)`).
+
 ## Planned Tables (Future Phases)
 - `work_schedules`, `employee_work_schedules`
-- `attendance_sessions`, `attendance_events`, `break_sessions`, `attendance_correction_requests`
 - `projects`, `project_members`, `tasks`, `task_assignments`
 - `task_timer_sessions`, `task_time_events`
-- `daily_work_reports`, `daily_work_report_items`, `approvals`
+- `daily_work_reports`, `daily_work_report_items`
 
 *SQLite/MySQL compatibility note:* Enum-like columns use `VARCHAR` cast via PHP enums rather than MySQL-specific `ENUM` DDL.
