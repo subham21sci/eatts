@@ -38,6 +38,20 @@ class RolesAndPermissionsSeeder extends Seeder
             PermissionName::AttendanceViewTeam->value,
             PermissionName::AttendanceCorrectionsRequest->value,
             PermissionName::AttendanceCorrectionsReviewTeam->value,
+            // Scoped via policies strictly to projects the manager created or is actively assigned to.
+            PermissionName::ProjectsViewAssigned->value,
+            PermissionName::ProjectsCreate->value,
+            PermissionName::ProjectsUpdate->value,
+            PermissionName::ProjectsArchive->value,
+            PermissionName::ProjectsManageMembers->value,
+            PermissionName::TasksViewAssigned->value,
+            PermissionName::TasksCreate->value,
+            PermissionName::TasksUpdate->value,
+            PermissionName::TasksAssign->value,
+            PermissionName::TasksUpdateOwnStatus->value,
+            PermissionName::TasksReopen->value,
+            PermissionName::TasksCancel->value,
+            PermissionName::TasksComment->value,
         ]);
 
         $employee = Role::firstOrCreate(['name' => RoleName::Employee->value, 'guard_name' => 'web']);
@@ -48,6 +62,10 @@ class RolesAndPermissionsSeeder extends Seeder
             PermissionName::AttendanceTrackOwn->value,
             PermissionName::AttendanceViewOwn->value,
             PermissionName::AttendanceCorrectionsRequest->value,
+            PermissionName::ProjectsViewAssigned->value,
+            PermissionName::TasksViewAssigned->value,
+            PermissionName::TasksUpdateOwnStatus->value,
+            PermissionName::TasksComment->value,
         ]);
 
         app(PermissionRegistrar::class)->forgetCachedPermissions();

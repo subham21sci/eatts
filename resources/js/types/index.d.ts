@@ -186,3 +186,73 @@ export interface CorrectionItem {
     can_review?: boolean;
 }
 
+export type ProjectStatus = 'planned' | 'active' | 'on_hold' | 'completed' | 'archived';
+export type ProjectMemberRole = 'lead' | 'member';
+export type TaskPriority = 'low' | 'medium' | 'high' | 'critical';
+export type TaskStatus = 'todo' | 'in_progress' | 'blocked' | 'completed' | 'cancelled';
+export type TaskCommentType = 'comment' | 'progress_update' | 'blocker';
+
+export interface ProjectListItem {
+    id: number;
+    code: string;
+    name: string;
+    client_name: string | null;
+    status: ProjectStatus;
+    starts_on: string | null;
+    due_on: string | null;
+    members_count: number;
+    total_tasks_count: number;
+    open_tasks_count: number;
+    completed_tasks_count: number;
+}
+
+export interface ProjectMemberItem {
+    id: number;
+    employee_id: number;
+    employee_code: string;
+    name: string;
+    email: string;
+    job_title: string | null;
+    project_role: ProjectMemberRole;
+    joined_at: string;
+}
+
+export interface TaskAssigneeItem {
+    id: number;
+    employee_code: string;
+    name: string;
+}
+
+export interface TaskListItem {
+    id: number;
+    title: string;
+    priority: TaskPriority;
+    status: TaskStatus;
+    estimated_hours: string | null;
+    due_date: string | null;
+    project?: {
+        id: number;
+        code: string;
+        name: string;
+    };
+    assignees: TaskAssigneeItem[];
+}
+
+export interface TaskCommentItem {
+    id: number;
+    comment_type: TaskCommentType;
+    body: string;
+    author_name: string;
+    created_at: string | null;
+}
+
+export interface TaskStatusHistoryItem {
+    id: number;
+    from_status: TaskStatus | null;
+    to_status: TaskStatus;
+    changed_by_name: string;
+    note: string | null;
+    changed_at: string;
+}
+
+

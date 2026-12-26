@@ -20,6 +20,13 @@
 - **Correction requests (Option A):** Original `attendance_events` rows are never modified or deleted. `original_*` snapshots remain on `attendance_correction_requests`. Approval appends a `correction_applied` event, records the decision in `approvals`, and updates effective summary columns on `attendance_sessions`.
 - **Correction approval authority:** Managers review only direct reports; Admins review any other employee; nobody may approve/reject their own request.
 
+## Implemented Rules (Weekend 3 — Projects, Tasks & Assignments)
+- **Strict Manager scope:** Admins manage all projects and tasks; Managers see/manage **only** projects they created or are active members of.
+- **Membership-gated assignment:** Only active project members may be assigned tasks inside that project.
+- **Safe member removal (Option A):** Removing a project member is blocked while they hold open assigned tasks (`todo`/`in_progress`/`blocked`) in that project.
+- **History preservation:** Projects are archived (never deleted); removed members and unassigned task rows preserve timestamps (`removed_at`/`unassigned_at`) with `active_flag = NULL`; `task_status_histories` is append-only.
+- **Task status workflow:** Assigned employees may transition between `todo`, `in_progress`, `blocked` (note required), and `completed`. Only Admin/Manager (with project access) may `cancel` or **reopen** closed tasks. Employees cannot modify task details, `estimated_hours`, or assignments.
+
 ## Approved Rules for Upcoming Modules
 - **Task timer rule:** Strictly **one non-ended (`running` or `paused`) task timer per employee**. Switching tasks atomically stops the existing timer and starts the new one while preserving historical sessions and events.
 - **Paused time** never counts toward active working duration on a task.

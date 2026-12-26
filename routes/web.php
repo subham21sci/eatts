@@ -11,6 +11,13 @@ use App\Http\Controllers\AuditLogs\AuditLogController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Employees\EmployeeController;
 use App\Http\Controllers\Employees\EmployeeDeactivationController;
+use App\Http\Controllers\Projects\ProjectArchiveController;
+use App\Http\Controllers\Projects\ProjectController;
+use App\Http\Controllers\Projects\ProjectMemberController;
+use App\Http\Controllers\Tasks\TaskAssignmentController;
+use App\Http\Controllers\Tasks\TaskCommentController;
+use App\Http\Controllers\Tasks\TaskController;
+use App\Http\Controllers\Tasks\TaskStatusController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -34,6 +41,23 @@ Route::middleware(['auth', 'active'])->group(function (): void {
     Route::post('/attendance/{attendanceSession}/corrections', [AttendanceCorrectionController::class, 'store'])
         ->name('attendance.corrections.store');
     Route::get('/attendance/{attendanceSession}', [AttendanceController::class, 'show'])->name('attendance.show');
+
+    Route::resource('projects', ProjectController::class)->except(['destroy']);
+    Route::post('/projects/{project}/archive', [ProjectArchiveController::class, 'store'])->name('projects.archive');
+    Route::post('/projects/{project}/members', [ProjectMemberController::class, 'store'])->name('projects.members.store');
+    Route::delete('/projects/{project}/members/{member}', [ProjectMemberController::class, 'destroy'])
+        ->scopeBindings()
+        ->name('projects.members.destroy');
+    Route::get('/projects/{project}/tasks/create', [TaskController::class, 'create'])->name('projects.tasks.create');
+    Route::post('/projects/{project}/tasks', [TaskController::class, 'store'])->name('projects.tasks.store');
+
+    Route::get('/tasks', [TaskController::class, 'index'])->name('tasks.index');
+    Route::get('/tasks/{task}', [TaskController::class, 'show'])->name('tasks.show');
+    Route::get('/tasks/{task}/edit', [TaskController::class, 'edit'])->name('tasks.edit');
+    Route::put('/tasks/{task}', [TaskController::class, 'update'])->name('tasks.update');
+    Route::post('/tasks/{task}/assignments', [TaskAssignmentController::class, 'store'])->name('tasks.assignments.store');
+    Route::post('/tasks/{task}/status', [TaskStatusController::class, 'store'])->name('tasks.status.store');
+    Route::post('/tasks/{task}/comments', [TaskCommentController::class, 'store'])->name('tasks.comments.store');
 
     Route::resource('employees', EmployeeController::class)->except(['destroy']);
     Route::post('/employees/{employee}/deactivate', [EmployeeDeactivationController::class, 'store'])

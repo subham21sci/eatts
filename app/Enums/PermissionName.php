@@ -26,6 +26,23 @@ enum PermissionName: string
     case AttendanceCorrectionsReviewTeam = 'attendance.corrections_review_team';
     case AttendanceCorrectionsReviewAny = 'attendance.corrections_review_any';
 
+    case ProjectsViewAny = 'projects.view_any';
+    case ProjectsViewAssigned = 'projects.view_assigned';
+    case ProjectsCreate = 'projects.create';
+    case ProjectsUpdate = 'projects.update';
+    case ProjectsArchive = 'projects.archive';
+    case ProjectsManageMembers = 'projects.manage_members';
+
+    case TasksViewAny = 'tasks.view_any';
+    case TasksViewAssigned = 'tasks.view_assigned';
+    case TasksCreate = 'tasks.create';
+    case TasksUpdate = 'tasks.update';
+    case TasksAssign = 'tasks.assign';
+    case TasksUpdateOwnStatus = 'tasks.update_own_status';
+    case TasksReopen = 'tasks.reopen';
+    case TasksCancel = 'tasks.cancel';
+    case TasksComment = 'tasks.comment';
+
     case AuditLogsView = 'audit_logs.view';
 
     /**

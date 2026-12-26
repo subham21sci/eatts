@@ -109,6 +109,38 @@ class Employee extends Model
     }
 
     /**
+     * @return HasMany<ProjectMember, $this>
+     */
+    public function projectMemberships(): HasMany
+    {
+        return $this->hasMany(ProjectMember::class);
+    }
+
+    /**
+     * @return HasMany<ProjectMember, $this>
+     */
+    public function activeProjectMemberships(): HasMany
+    {
+        return $this->hasMany(ProjectMember::class)->whereNotNull('active_flag');
+    }
+
+    /**
+     * @return HasMany<TaskAssignment, $this>
+     */
+    public function taskAssignments(): HasMany
+    {
+        return $this->hasMany(TaskAssignment::class);
+    }
+
+    /**
+     * @return HasMany<TaskAssignment, $this>
+     */
+    public function activeTaskAssignments(): HasMany
+    {
+        return $this->hasMany(TaskAssignment::class)->whereNotNull('active_flag');
+    }
+
+    /**
      * @param  Builder<Employee>  $query
      * @return Builder<Employee>
      */

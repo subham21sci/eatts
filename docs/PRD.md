@@ -21,9 +21,15 @@
 - Admin/Manager team attendance view with employee, date range, and status filters.
 - Attendance correction requests (employee reason required, IST→UTC conversion) & Manager/Admin approval/rejection preserving original events (Option A).
 
+## Current Phase Status — Weekend 3 (Implemented)
+- Projects CRUD, status lifecycle (`planned`/`active`/`on_hold`/`completed`/`archived`), archiving (no delete), and history-preserving membership management (Option A blocks removing members with open tasks).
+- Strict Manager scoping (assigned/created projects only; Admins full power).
+- Tasks CRUD under projects, priority/due date/`estimated_hours`, member-validated multi-employee assignment & reassignment history.
+- Employee Task Dashboard (`/tasks`) with status/priority/due-date/project filters, status workflow (note required for blockers; cancel/reopen restricted to Admin/Manager), comments/updates/blockers, and immutable status history timeline.
+
 ## Upcoming Phases
-- **M3:** Work Schedules.
-- **M4:** Projects & Task Management.
+- **M4:** Task Time Tracking (single non-ended timer per employee).
+- **M5:** Daily Work Reports & Analytics.
 - **M5:** Task Time Tracking (single non-ended timer per employee).
 - **M6:** Daily Work Reports & Correction/Approval Workflow.
 - **M7:** Reporting & Analytics (IST-aligned, CSV export).

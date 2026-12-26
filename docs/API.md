@@ -37,4 +37,13 @@ Public registration (`/register`) is **disabled** (`404`).
 | POST | `/attendance/{attendanceSession}/corrections` | `attendance.corrections.store` | `StoreCorrectionRequest` (own completed session) |
 | POST | `/attendance/corrections/{correction}/decide` | `attendance.corrections.decide` | `DecideCorrectionRequest` (Admin/Manager, not self) |
 | GET | `/attendance/{attendanceSession}` | `attendance.show` | `AttendanceSessionPolicy::view` |
+| GET / POST | `/projects`, `/projects/create`, `/projects/{project}`, `/projects/{project}/edit`, `PUT /projects/{project}` | `projects.*` | `ProjectPolicy` (Admin all, Manager assigned/created, Employee member view) |
+| POST | `/projects/{project}/archive` | `projects.archive` | `ProjectPolicy::archive` |
+| POST / DELETE | `/projects/{project}/members`, `/projects/{project}/members/{member}` | `projects.members.*` | `ProjectPolicy::manageMembers` (soft removal; Option A blocks open tasks) |
+| GET / POST | `/projects/{project}/tasks/create`, `/projects/{project}/tasks` | `projects.tasks.*` | `TaskPolicy::createIn` (members-only assignees) |
+| GET | `/tasks`, `/tasks/{task}` | `tasks.index`, `tasks.show` | `TaskPolicy` (scoped server-side) |
+| GET / PUT | `/tasks/{task}/edit`, `/tasks/{task}` | `tasks.edit`, `tasks.update` | `TaskPolicy::update` (Admin/Manager) |
+| POST | `/tasks/{task}/assignments` | `tasks.assignments.store` | `TaskPolicy::assign` (Admin/Manager; members only) |
+| POST | `/tasks/{task}/status` | `tasks.status.store` | `TaskPolicy::updateStatus` (blocks employee cancel/reopen; note required for `blocked`) |
+| POST | `/tasks/{task}/comments` | `tasks.comments.store` | `TaskPolicy::comment` |
 | GET | `/audit-logs` | `audit-logs.index` | `AuditLogPolicy::viewAny` (Admin) |

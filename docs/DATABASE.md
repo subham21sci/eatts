@@ -22,9 +22,16 @@
 - `attendance_events`: append-only (`created_at` only, no `updated_at`), `event_type`, `source` (`employee`/`system`/`correction`), `occurred_at` (`DATETIME(6)` UTC), `actor_user_id`, nullable `correction_request_id` (`RESTRICT`), `metadata` JSON.
 - `approvals`: polymorphic approval ledger (`approvable_type`, `approvable_id`, `requested_by`, `decided_by`, `status`, `decision_note`, `decided_at` `DATETIME(6)`).
 
+## Weekend 3 Tables (Implemented)
+- `projects`: `id`, `code` (unique), `name`, `description`, `client_name`, `status` (`planned`/`active`/`on_hold`/`completed`/`archived`), `starts_on`, `due_on`, `created_by` (FK `users` `RESTRICT`), `archived_at` (`DATETIME(6)` nullable).
+- `project_members`: `id`, `project_id`, `employee_id`, `project_role` (`lead`/`member`), `added_by`, `joined_at`, `removed_at`, `active_flag` (`UNIQUE (project_id, employee_id, active_flag)`).
+- `tasks`: `id`, `project_id`, `title`, `description`, `priority`, `status`, `estimated_hours` (`DECIMAL(6,2)`), `due_date`, `created_by`, `completed_at`, `cancelled_at`.
+- `task_assignments`: `id`, `task_id`, `employee_id`, `assigned_by`, `assigned_at`, `unassigned_at`, `active_flag` (`UNIQUE (task_id, employee_id, active_flag)`).
+- `task_comments`: `id`, `task_id`, `author_user_id`, `comment_type` (`comment`/`progress_update`/`blocker`), `body`.
+- `task_status_histories`: append-only (`created_at` only), `from_status`, `to_status`, `changed_by`, `note`, `changed_at` (`DATETIME(6)`).
+
 ## Planned Tables (Future Phases)
 - `work_schedules`, `employee_work_schedules`
-- `projects`, `project_members`, `tasks`, `task_assignments`
 - `task_timer_sessions`, `task_time_events`
 - `daily_work_reports`, `daily_work_report_items`
 

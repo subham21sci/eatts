@@ -3,8 +3,10 @@ import {
     AlertCircle,
     CalendarClock,
     CheckCircle2,
+    CheckSquare,
     ClipboardCheck,
     Clock3,
+    FolderKanban,
     LayoutDashboard,
     LogOut,
     Menu,
@@ -50,6 +52,12 @@ export function AppLayout({ title, children }: AppLayoutProps) {
     const canReviewCorrections =
         permissions.includes('attendance.corrections_review_any') ||
         permissions.includes('attendance.corrections_review_team');
+    const canViewProjects =
+        permissions.includes('projects.view_any') ||
+        permissions.includes('projects.view_assigned');
+    const canViewTasks =
+        permissions.includes('tasks.view_any') ||
+        permissions.includes('tasks.view_assigned');
     const canViewAuditLogs = permissions.includes('audit_logs.view');
 
     const navigation = [
@@ -67,6 +75,8 @@ export function AppLayout({ title, children }: AppLayoutProps) {
             icon: ClipboardCheck,
             visible: canReviewCorrections,
         },
+        { name: 'Projects', href: '/projects', icon: FolderKanban, visible: canViewProjects },
+        { name: 'Tasks', href: '/tasks', icon: CheckSquare, visible: canViewTasks },
         { name: 'Employees', href: '/employees', icon: Users, visible: canViewEmployees },
         {
             name: 'My Profile',
