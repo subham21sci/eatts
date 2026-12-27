@@ -30,9 +30,12 @@
 - `task_comments`: `id`, `task_id`, `author_user_id`, `comment_type` (`comment`/`progress_update`/`blocker`), `body`.
 - `task_status_histories`: append-only (`created_at` only), `from_status`, `to_status`, `changed_by`, `note`, `changed_at` (`DATETIME(6)`).
 
+## Weekend 4 Tables (Implemented)
+- `task_time_sessions`: `id`, `employee_id` (FK `employees` `RESTRICT`), `task_id` (FK `tasks` `RESTRICT`), `work_date` (`DATE`, IST start date), `status` (`running`/`paused`/`stopped`), `started_at` (`DATETIME(6)` UTC), `ended_at` (`DATETIME(6)` UTC nullable), `accumulated_seconds`, `current_segment_started_at` (`DATETIME(6)` UTC nullable), `total_duration_seconds`, `active_flag` (`1` for `running` OR `paused`; `NULL` when `stopped`; `UNIQUE (employee_id, active_flag)`).
+- `task_time_events`: append-only (`created_at` only), `event_type` (`started`/`paused`/`resumed`/`stopped`/`switched`), `occurred_at` (`DATETIME(6)` UTC), `actor_user_id`, `metadata` JSON.
+
 ## Planned Tables (Future Phases)
 - `work_schedules`, `employee_work_schedules`
-- `task_timer_sessions`, `task_time_events`
 - `daily_work_reports`, `daily_work_report_items`
 
 *SQLite/MySQL compatibility note:* Enum-like columns use `VARCHAR` cast via PHP enums rather than MySQL-specific `ENUM` DDL.

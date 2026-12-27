@@ -27,6 +27,14 @@
 - **History preservation:** Projects are archived (never deleted); removed members and unassigned task rows preserve timestamps (`removed_at`/`unassigned_at`) with `active_flag = NULL`; `task_status_histories` is append-only.
 - **Task status workflow:** Assigned employees may transition between `todo`, `in_progress`, `blocked` (note required), and `completed`. Only Admin/Manager (with project access) may `cancel` or **reopen** closed tasks. Employees cannot modify task details, `estimated_hours`, or assignments.
 
+## Implemented Rules (Weekend 4 — Task Time Tracking)
+- **Strictly one non-ended timer per employee:** Both `running` and `paused` sessions hold `active_flag = 1`, enforced via DB transaction + `lockForUpdate()` on `employees` + `UNIQUE (employee_id, active_flag)`.
+- **Independent of attendance (Option A):** Starting/resuming a timer does not require clocking in.
+- **Trackable task gate:** Only actively assigned `todo` or `in_progress` tasks in non-archived projects can be tracked (`blocked`, `completed`, `cancelled`, and `archived` projects are rejected).
+- **Authoritative UTC backend math:** Client timestamps/durations are ignored. `running` = `accumulated_seconds + current_segment`; `paused` = `accumulated_seconds` (paused time never accumulates); `stopped` = finalized `total_duration_seconds`.
+- **Atomic switch task:** Validates target task **before** stopping the active timer inside a single `DB::transaction()`; failure rolls back with the original timer intact. Returning to a previous task always creates a new session.
+- **History & immutability:** `task_time_events` is append-only; no edit or delete endpoints exist on time sessions or events.
+
 ## Approved Rules for Upcoming Modules
 - **Task timer rule:** Strictly **one non-ended (`running` or `paused`) task timer per employee**. Switching tasks atomically stops the existing timer and starts the new one while preserving historical sessions and events.
 - **Paused time** never counts toward active working duration on a task.

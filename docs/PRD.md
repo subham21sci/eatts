@@ -27,9 +27,13 @@
 - Tasks CRUD under projects, priority/due date/`estimated_hours`, member-validated multi-employee assignment & reassignment history.
 - Employee Task Dashboard (`/tasks`) with status/priority/due-date/project filters, status workflow (note required for blockers; cancel/reopen restricted to Admin/Manager), comments/updates/blockers, and immutable status history timeline.
 
+## Current Phase Status — Weekend 4 (Implemented)
+- Server-authoritative task time tracker (`/time-tracking`): start, pause, resume, stop, and atomic switch between assigned `todo`/`in_progress` tasks in non-archived projects.
+- Strictly one non-ended (`running` or `paused`) timer per employee with DB unique constraint and row locking; full refresh/logout state recovery; daily IST tracked total & recent sessions.
+- Admin/Manager time history (`/time-tracking/history`) filterable by employee, project, task, and date range with task-level finalized totals (scoped strictly to authorized projects for Managers).
+
 ## Upcoming Phases
-- **M4:** Task Time Tracking (single non-ended timer per employee).
-- **M5:** Daily Work Reports & Analytics.
+- **M5:** Daily Work Reports & Full Reporting / Analytics.
 - **M5:** Task Time Tracking (single non-ended timer per employee).
 - **M6:** Daily Work Reports & Correction/Approval Workflow.
 - **M7:** Reporting & Analytics (IST-aligned, CSV export).

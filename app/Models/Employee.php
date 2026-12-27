@@ -141,6 +141,22 @@ class Employee extends Model
     }
 
     /**
+     * @return HasMany<TaskTimeSession, $this>
+     */
+    public function taskTimeSessions(): HasMany
+    {
+        return $this->hasMany(TaskTimeSession::class);
+    }
+
+    /**
+     * @return HasOne<TaskTimeSession, $this>
+     */
+    public function activeTaskTimer(): HasOne
+    {
+        return $this->hasOne(TaskTimeSession::class)->whereNotNull('active_flag');
+    }
+
+    /**
      * @param  Builder<Employee>  $query
      * @return Builder<Employee>
      */

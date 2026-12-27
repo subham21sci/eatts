@@ -93,6 +93,14 @@ class Task extends Model
         return $this->hasMany(TaskStatusHistory::class);
     }
 
+    /**
+     * @return HasMany<TaskTimeSession, $this>
+     */
+    public function timeSessions(): HasMany
+    {
+        return $this->hasMany(TaskTimeSession::class);
+    }
+
     public function isAssignedToEmployee(int $employeeId): bool
     {
         if ($this->relationLoaded('activeAssignments')) {

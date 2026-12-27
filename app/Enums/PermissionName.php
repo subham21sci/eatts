@@ -43,6 +43,11 @@ enum PermissionName: string
     case TasksCancel = 'tasks.cancel';
     case TasksComment = 'tasks.comment';
 
+    case TimeTrackingTrackOwn = 'time_tracking.track_own';
+    case TimeTrackingViewOwn = 'time_tracking.view_own';
+    case TimeTrackingViewTeam = 'time_tracking.view_team';
+    case TimeTrackingViewAny = 'time_tracking.view_any';
+
     case AuditLogsView = 'audit_logs.view';
 
     /**

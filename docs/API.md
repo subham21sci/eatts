@@ -46,4 +46,11 @@ Public registration (`/register`) is **disabled** (`404`).
 | POST | `/tasks/{task}/assignments` | `tasks.assignments.store` | `TaskPolicy::assign` (Admin/Manager; members only) |
 | POST | `/tasks/{task}/status` | `tasks.status.store` | `TaskPolicy::updateStatus` (blocks employee cancel/reopen; note required for `blocked`) |
 | POST | `/tasks/{task}/comments` | `tasks.comments.store` | `TaskPolicy::comment` |
+| GET | `/time-tracking` | `time-tracking.index` | `TaskTimeSessionPolicy::viewOwn` |
+| GET | `/time-tracking/history` | `time-tracking.history` | `TaskTimeSessionPolicy::viewHistory` (Admin all, Manager assigned/created projects + self) |
+| POST | `/time-tracking/start` | `time-tracking.start` | `StartTaskTimerRequest` (`trackOwn`; server UTC timestamp) |
+| POST | `/time-tracking/pause` | `time-tracking.pause` | `TaskTimeSessionPolicy::trackOwn` |
+| POST | `/time-tracking/resume` | `time-tracking.resume` | `TaskTimeSessionPolicy::trackOwn` |
+| POST | `/time-tracking/stop` | `time-tracking.stop` | `TaskTimeSessionPolicy::trackOwn` |
+| POST | `/time-tracking/switch` | `time-tracking.switch` | `SwitchTaskTimerRequest` (atomic transaction) |
 | GET | `/audit-logs` | `audit-logs.index` | `AuditLogPolicy::viewAny` (Admin) |

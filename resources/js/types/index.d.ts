@@ -255,4 +255,50 @@ export interface TaskStatusHistoryItem {
     changed_at: string;
 }
 
+export type TaskTimerStatus = 'running' | 'paused' | 'stopped';
+
+export interface TrackableTaskOption {
+    id: number;
+    title: string;
+    status: TaskStatus;
+    priority: TaskPriority;
+    project: {
+        id: number;
+        code: string;
+        name: string;
+    };
+}
+
+export interface TaskTimeSessionItem {
+    id: number;
+    work_date: string;
+    status: TaskTimerStatus;
+    started_at: string;
+    ended_at: string | null;
+    duration_seconds: number;
+    employee?: {
+        id: number;
+        employee_code: string;
+        name: string;
+    };
+    task: {
+        id: number;
+        title: string;
+    };
+    project: {
+        id: number;
+        code: string;
+        name: string;
+    };
+}
+
+export interface TaskTimeSummaryItem {
+    task_id: number;
+    task_title: string;
+    project_code: string;
+    session_count: number;
+    finalized_seconds: number;
+}
+
+
 

@@ -18,6 +18,8 @@ use App\Http\Controllers\Tasks\TaskAssignmentController;
 use App\Http\Controllers\Tasks\TaskCommentController;
 use App\Http\Controllers\Tasks\TaskController;
 use App\Http\Controllers\Tasks\TaskStatusController;
+use App\Http\Controllers\TimeTracking\TaskTimerActionController;
+use App\Http\Controllers\TimeTracking\TimeTrackingController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -58,6 +60,14 @@ Route::middleware(['auth', 'active'])->group(function (): void {
     Route::post('/tasks/{task}/assignments', [TaskAssignmentController::class, 'store'])->name('tasks.assignments.store');
     Route::post('/tasks/{task}/status', [TaskStatusController::class, 'store'])->name('tasks.status.store');
     Route::post('/tasks/{task}/comments', [TaskCommentController::class, 'store'])->name('tasks.comments.store');
+
+    Route::get('/time-tracking', [TimeTrackingController::class, 'index'])->name('time-tracking.index');
+    Route::get('/time-tracking/history', [TimeTrackingController::class, 'history'])->name('time-tracking.history');
+    Route::post('/time-tracking/start', [TaskTimerActionController::class, 'start'])->name('time-tracking.start');
+    Route::post('/time-tracking/pause', [TaskTimerActionController::class, 'pause'])->name('time-tracking.pause');
+    Route::post('/time-tracking/resume', [TaskTimerActionController::class, 'resume'])->name('time-tracking.resume');
+    Route::post('/time-tracking/stop', [TaskTimerActionController::class, 'stop'])->name('time-tracking.stop');
+    Route::post('/time-tracking/switch', [TaskTimerActionController::class, 'switchTask'])->name('time-tracking.switch');
 
     Route::resource('employees', EmployeeController::class)->except(['destroy']);
     Route::post('/employees/{employee}/deactivate', [EmployeeDeactivationController::class, 'store'])

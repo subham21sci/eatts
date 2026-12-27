@@ -11,6 +11,7 @@ import {
     LogOut,
     Menu,
     ShieldCheck,
+    Timer,
     UserCheck,
     Users,
     X,
@@ -58,6 +59,11 @@ export function AppLayout({ title, children }: AppLayoutProps) {
     const canViewTasks =
         permissions.includes('tasks.view_any') ||
         permissions.includes('tasks.view_assigned');
+    const canViewTimeTracker =
+        permissions.includes('time_tracking.view_own') && user?.employee !== null;
+    const canViewTimeHistory =
+        permissions.includes('time_tracking.view_any') ||
+        permissions.includes('time_tracking.view_team');
     const canViewAuditLogs = permissions.includes('audit_logs.view');
 
     const navigation = [
@@ -77,6 +83,13 @@ export function AppLayout({ title, children }: AppLayoutProps) {
         },
         { name: 'Projects', href: '/projects', icon: FolderKanban, visible: canViewProjects },
         { name: 'Tasks', href: '/tasks', icon: CheckSquare, visible: canViewTasks },
+        { name: 'Time Tracker', href: '/time-tracking', icon: Timer, visible: canViewTimeTracker },
+        {
+            name: 'Time History',
+            href: '/time-tracking/history',
+            icon: CalendarClock,
+            visible: canViewTimeHistory,
+        },
         { name: 'Employees', href: '/employees', icon: Users, visible: canViewEmployees },
         {
             name: 'My Profile',
