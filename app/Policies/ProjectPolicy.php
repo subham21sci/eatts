@@ -74,7 +74,8 @@ class ProjectPolicy
 
     public function delete(User $user, Project $project): bool
     {
-        return false;
+        return $user->can(PermissionName::ProjectsViewAny->value)
+            && $user->can(PermissionName::ProjectsArchive->value);
     }
 
     /**

@@ -1,5 +1,5 @@
-import { Link, useForm, usePage } from '@inertiajs/react';
-import { ArrowLeft, Pencil } from 'lucide-react';
+import { Link, router, useForm, usePage } from '@inertiajs/react';
+import { ArrowLeft, Pencil, Trash2 } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 import { Badge } from '@/components/Badge';
 import { Button } from '@/components/Button';
@@ -42,6 +42,8 @@ interface TaskShowProps {
     canAssign: boolean;
     canUpdateStatus: boolean;
     canComment: boolean;
+    canDelete: boolean;
+    deleteBlockReason: string | null;
 }
 
 export default function TaskShow({
@@ -53,6 +55,8 @@ export default function TaskShow({
     canAssign,
     canUpdateStatus,
     canComment,
+    canDelete,
+    deleteBlockReason,
 }: TaskShowProps) {
     const { props } = usePage<SharedProps>();
     const displayTimezone = props.app.displayTimezone || 'Asia/Kolkata';
@@ -72,6 +76,18 @@ export default function TaskShow({
     });
 
     const [showAssignEditor, setShowAssignEditor] = useState(false);
+    const [confirmDelete, setConfirmDelete] = useState(false);
+    const [deleting, setDeleting] = useState(false);
+
+    const handleConfirmDelete = () => {
+        setDeleting(true);
+        router.delete(`/tasks/${task.id}`, {
+            onFinish: () => {
+                setDeleting(false);
+                setConfirmDelete(false);
+            },
+        });
+    };
 
     const toggleAssignee = (employeeId: number) => {
         const exists = assignForm.data.assignee_ids.includes(employeeId);
@@ -116,15 +132,63 @@ export default function TaskShow({
                         Back to Tasks
                     </Link>
 
-                    {canUpdate && (
-                        <Link href={`/tasks/${task.id}/edit`}>
-                            <Button variant="secondary" size="sm">
-                                <Pencil className="h-3.5 w-3.5" />
-                                Edit Task
+                    <div className="flex flex-wrap gap-2">
+                        {canUpdate && (
+                            <Link href={`/tasks/${task.id}/edit`}>
+                                <Button variant="secondary" size="sm">
+                                    <Pencil className="h-3.5 w-3.5" />
+                                    Edit Task
+                                </Button>
+                            </Link>
+                        )}
+                        {canDelete && (
+                            <Button
+                                variant="danger"
+                                size="sm"
+                                disabled={deleteBlockReason !== null}
+                                title={deleteBlockReason ?? 'Delete unused task'}
+                                onClick={() => setConfirmDelete(true)}
+                            >
+                                <Trash2 className="h-3.5 w-3.5" />
+                                Delete Task
                             </Button>
-                        </Link>
-                    )}
+                        )}
+                    </div>
                 </div>
+
+                {canDelete && deleteBlockReason !== null && (
+                    <p className="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">
+                        {deleteBlockReason}
+                    </p>
+                )}
+
+                {confirmDelete && canDelete && deleteBlockReason === null && (
+                    <div className="flex flex-col gap-3 rounded-lg border border-rose-200 bg-rose-50 p-4 sm:flex-row sm:items-center sm:justify-between">
+                        <p className="text-sm text-rose-800">
+                            Permanently delete unused task{' '}
+                            <span className="font-semibold">{task.title}</span>? This cannot be
+                            undone. An audit log entry will be recorded.
+                        </p>
+                        <div className="flex shrink-0 gap-2">
+                            <Button
+                                variant="secondary"
+                                size="sm"
+                                disabled={deleting}
+                                onClick={() => setConfirmDelete(false)}
+                            >
+                                Cancel
+                            </Button>
+                            <Button
+                                variant="danger"
+                                size="sm"
+                                disabled={deleting}
+                                onClick={handleConfirmDelete}
+                            >
+                                {deleting ? 'Deleting...' : 'Confirm Delete'}
+                            </Button>
+                        </div>
+                    </div>
+                )}
 
                 <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
                     <div className="space-y-6 lg:col-span-2">

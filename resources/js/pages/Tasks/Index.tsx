@@ -24,6 +24,7 @@ interface TasksIndexProps {
         priority: string;
         due: string;
         project_id: string;
+        include_cancelled: boolean;
     };
     statuses: SelectOption<TaskStatus>[];
     priorities: SelectOption<TaskPriority>[];
@@ -40,12 +41,19 @@ export default function TasksIndex({
     const [priority, setPriority] = useState(filters.priority);
     const [due, setDue] = useState(filters.due);
     const [projectId, setProjectId] = useState(filters.project_id);
+    const [includeCancelled, setIncludeCancelled] = useState(filters.include_cancelled);
 
     const handleFilter = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         router.get(
             '/tasks',
-            { status, priority, due, project_id: projectId },
+            {
+                status,
+                priority,
+                due,
+                project_id: projectId,
+                include_cancelled: includeCancelled ? 1 : undefined,
+            },
             { preserveState: true, replace: true },
         );
     };
@@ -55,6 +63,7 @@ export default function TasksIndex({
         setPriority('');
         setDue('');
         setProjectId('');
+        setIncludeCancelled(false);
         router.get('/tasks', {}, { replace: true });
     };
 
@@ -98,7 +107,7 @@ export default function TasksIndex({
                                 onChange={(e) => setStatus(e.target.value)}
                                 className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700"
                             >
-                                <option value="">All</option>
+                                <option value="">Active &amp; completed</option>
                                 {statuses.map((s) => (
                                     <option key={s.value} value={s.value}>
                                         {s.label}
@@ -144,6 +153,30 @@ export default function TasksIndex({
                                 Reset
                             </Button>
                         </div>
+                        <label className="flex cursor-pointer items-center gap-2 text-xs text-slate-600 md:col-span-12">
+                            <input
+                                type="checkbox"
+                                checked={includeCancelled}
+                                disabled={status !== ''}
+                                onChange={(e) => {
+                                    const checked = e.target.checked;
+                                    setIncludeCancelled(checked);
+                                    router.get(
+                                        '/tasks',
+                                        {
+                                            status,
+                                            priority,
+                                            due,
+                                            project_id: projectId,
+                                            include_cancelled: checked ? 1 : undefined,
+                                        },
+                                        { preserveState: true, replace: true },
+                                    );
+                                }}
+                                className="h-4 w-4 rounded border-slate-300 text-indigo-600"
+                            />
+                            Show cancelled tasks
+                        </label>
                     </form>
                 </Card>
 

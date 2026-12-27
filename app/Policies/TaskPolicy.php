@@ -115,7 +115,13 @@ class TaskPolicy
 
     public function delete(User $user, Task $task): bool
     {
-        return false;
+        if (! $user->can(PermissionName::TasksCancel->value)) {
+            return false;
+        }
+
+        $task->loadMissing('project');
+
+        return $this->managesProject($user, $task->project);
     }
 
     private function managesProject(User $user, Project $project): bool

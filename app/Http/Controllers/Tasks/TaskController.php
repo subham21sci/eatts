@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Tasks;
 
 use App\Actions\Tasks\CreateTaskAction;
+use App\Actions\Tasks\DeleteTaskAction;
 use App\Actions\Tasks\UpdateTaskAction;
 use App\Enums\PermissionName;
 use App\Enums\TaskCommentType;
@@ -41,6 +42,7 @@ class TaskController extends Controller
         $priority = (string) $request->string('priority');
         $due = (string) $request->string('due');
         $projectFilter = $request->integer('project_id') ?: null;
+        $includeCancelled = $request->boolean('include_cancelled');
 
         $tasks = Task::query()
             ->with([
@@ -68,7 +70,11 @@ class TaskController extends Controller
                     }
                 });
             })
-            ->when(in_array($status, TaskStatus::values(), true), fn ($q) => $q->where('status', $status))
+            ->when(
+                in_array($status, TaskStatus::values(), true),
+                fn ($q) => $q->where('status', $status),
+                fn ($q) => $includeCancelled ? $q : $q->where('status', '!=', TaskStatus::Cancelled->value),
+            )
             ->when(in_array($priority, TaskPriority::values(), true), fn ($q) => $q->where('priority', $priority))
             ->when($due !== '', fn ($q) => $q->whereDate('due_date', '<=', $due))
             ->when($projectFilter !== null, fn ($q) => $q->where('project_id', $projectFilter))
@@ -125,6 +131,7 @@ class TaskController extends Controller
                 'priority' => $priority,
                 'due' => $due,
                 'project_id' => $projectFilter ? (string) $projectFilter : '',
+                'include_cancelled' => $includeCancelled,
             ],
             'statuses' => array_map(fn (TaskStatus $s): array => ['value' => $s->value, 'label' => $s->label()], TaskStatus::cases()),
             'priorities' => array_map(fn (TaskPriority $p): array => ['value' => $p->value, 'label' => $p->label()], TaskPriority::cases()),
@@ -173,7 +180,7 @@ class TaskController extends Controller
             ->with('success', 'Task created successfully.');
     }
 
-    public function show(Request $request, Task $task): Response
+    public function show(Request $request, Task $task, DeleteTaskAction $deleteTaskAction): Response
     {
         Gate::authorize('view', $task);
 
@@ -269,6 +276,10 @@ class TaskController extends Controller
             'canAssign' => $viewer->can('assign', $task),
             'canUpdateStatus' => $viewer->can('updateStatus', $task) && $availableStatuses !== [],
             'canComment' => $viewer->can('comment', $task),
+            'canDelete' => $viewer->can('delete', $task),
+            'deleteBlockReason' => $viewer->can('delete', $task)
+                ? $deleteTaskAction->blockReason($task)
+                : null,
         ]);
     }
 
@@ -308,5 +319,27 @@ class TaskController extends Controller
         return redirect()
             ->route('tasks.show', $task)
             ->with('success', 'Task updated successfully.');
+    }
+
+    public function destroy(
+        Request $request,
+        Task $task,
+        DeleteTaskAction $action,
+    ): RedirectResponse {
+        Gate::authorize('delete', $task);
+
+        /** @var User $actor */
+        $actor = $request->user();
+        $title = $task->title;
+
+        try {
+            $projectId = $action->handle($task, $actor);
+        } catch (DomainException $exception) {
+            return back()->with('error', $exception->getMessage());
+        }
+
+        return redirect()
+            ->route('projects.show', $projectId)
+            ->with('success', "Task \"{$title}\" deleted.");
     }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Projects;
 
 use App\Actions\Projects\CreateProjectAction;
+use App\Actions\Projects\DeleteProjectAction;
 use App\Actions\Projects\UpdateProjectAction;
 use App\Enums\PermissionName;
 use App\Enums\ProjectMemberRole;
@@ -18,6 +19,7 @@ use App\Models\Project;
 use App\Models\ProjectMember;
 use App\Models\Task;
 use App\Models\User;
+use DomainException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -37,6 +39,7 @@ class ProjectController extends Controller
 
         $search = trim((string) $request->string('search'));
         $status = (string) $request->string('status');
+        $includeArchived = $request->boolean('include_archived');
 
         $projects = Project::query()
             ->withCount([
@@ -70,7 +73,11 @@ class ProjectController extends Controller
                         ->orWhere('client_name', 'like', "%{$search}%");
                 });
             })
-            ->when(in_array($status, ProjectStatus::values(), true), fn ($q) => $q->where('status', $status))
+            ->when(
+                in_array($status, ProjectStatus::values(), true),
+                fn ($q) => $q->where('status', $status),
+                fn ($q) => $includeArchived ? $q : $q->notArchived(),
+            )
             ->latest('updated_at')
             ->paginate(15)
             ->withQueryString()
@@ -93,6 +100,7 @@ class ProjectController extends Controller
             'filters' => [
                 'search' => $search,
                 'status' => $status,
+                'include_archived' => $includeArchived,
             ],
             'statuses' => array_map(
                 fn (ProjectStatus $s): array => ['value' => $s->value, 'label' => $s->label()],
@@ -125,7 +133,7 @@ class ProjectController extends Controller
             ->with('success', "Project {$project->code} created successfully.");
     }
 
-    public function show(Request $request, Project $project): Response
+    public function show(Request $request, Project $project, DeleteProjectAction $deleteProjectAction): Response
     {
         Gate::authorize('view', $project);
 
@@ -230,6 +238,10 @@ class ProjectController extends Controller
             ),
             'canUpdate' => $canManage,
             'canArchive' => $viewer->can('archive', $project),
+            'canDelete' => $viewer->can('delete', $project),
+            'deleteBlockReason' => $viewer->can('delete', $project)
+                ? $deleteProjectAction->blockReason($project)
+                : null,
             'canManageMembers' => $viewer->can('manageMembers', $project),
             'canCreateTask' => $viewer->can('createIn', [Task::class, $project]),
         ]);
@@ -269,5 +281,27 @@ class ProjectController extends Controller
         return redirect()
             ->route('projects.show', $project)
             ->with('success', "Project {$project->code} updated successfully.");
+    }
+
+    public function destroy(
+        Request $request,
+        Project $project,
+        DeleteProjectAction $action,
+    ): RedirectResponse {
+        Gate::authorize('delete', $project);
+
+        /** @var User $actor */
+        $actor = $request->user();
+        $code = $project->code;
+
+        try {
+            $action->handle($project, $actor);
+        } catch (DomainException $exception) {
+            return back()->with('error', $exception->getMessage());
+        }
+
+        return redirect()
+            ->route('projects.index')
+            ->with('success', "Project {$code} deleted.");
     }
 }

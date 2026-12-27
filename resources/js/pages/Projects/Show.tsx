@@ -1,6 +1,6 @@
 import { Link, router, useForm } from '@inertiajs/react';
 import { Archive, Pencil, Plus, Trash2, UserPlus } from 'lucide-react';
-import type { FormEvent } from 'react';
+import { type FormEvent, useState } from 'react';
 import { Badge } from '@/components/Badge';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
@@ -42,6 +42,8 @@ interface ProjectShowProps {
     memberRoles: SelectOption<ProjectMemberRole>[];
     canUpdate: boolean;
     canArchive: boolean;
+    canDelete: boolean;
+    deleteBlockReason: string | null;
     canManageMembers: boolean;
     canCreateTask: boolean;
 }
@@ -55,9 +57,13 @@ export default function ProjectShow({
     memberRoles,
     canUpdate,
     canArchive,
+    canDelete,
+    deleteBlockReason,
     canManageMembers,
     canCreateTask,
 }: ProjectShowProps) {
+    const [confirmDelete, setConfirmDelete] = useState(false);
+    const [deleting, setDeleting] = useState(false);
     const memberForm = useForm({
         employee_id: '',
         project_role: 'member' as ProjectMemberRole,
@@ -77,6 +83,16 @@ export default function ProjectShow({
 
     const handleArchive = () => {
         router.post(`/projects/${project.id}/archive`);
+    };
+
+    const handleConfirmDelete = () => {
+        setDeleting(true);
+        router.delete(`/projects/${project.id}`, {
+            onFinish: () => {
+                setDeleting(false);
+                setConfirmDelete(false);
+            },
+        });
     };
 
     return (
@@ -130,13 +146,59 @@ export default function ProjectShow({
                                 </Link>
                             )}
                             {canArchive && (
-                                <Button variant="danger" size="sm" onClick={handleArchive}>
+                                <Button variant="secondary" size="sm" onClick={handleArchive}>
                                     <Archive className="h-3.5 w-3.5" />
                                     Archive
                                 </Button>
                             )}
+                            {canDelete && (
+                                <Button
+                                    variant="danger"
+                                    size="sm"
+                                    disabled={deleteBlockReason !== null}
+                                    title={deleteBlockReason ?? 'Delete unused project'}
+                                    onClick={() => setConfirmDelete(true)}
+                                >
+                                    <Trash2 className="h-3.5 w-3.5" />
+                                    Delete
+                                </Button>
+                            )}
                         </div>
                     </div>
+
+                    {canDelete && deleteBlockReason !== null && (
+                        <p className="mt-3 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">
+                            {deleteBlockReason}
+                        </p>
+                    )}
+
+                    {confirmDelete && canDelete && deleteBlockReason === null && (
+                        <div className="mt-4 flex flex-col gap-3 rounded-lg border border-rose-200 bg-rose-50 p-4 sm:flex-row sm:items-center sm:justify-between">
+                            <p className="text-sm text-rose-800">
+                                Permanently delete empty project{' '}
+                                <span className="font-semibold">{project.code}</span>? This cannot
+                                be undone. An audit log entry will be recorded.
+                            </p>
+                            <div className="flex shrink-0 gap-2">
+                                <Button
+                                    variant="secondary"
+                                    size="sm"
+                                    disabled={deleting}
+                                    onClick={() => setConfirmDelete(false)}
+                                >
+                                    Cancel
+                                </Button>
+                                <Button
+                                    variant="danger"
+                                    size="sm"
+                                    disabled={deleting}
+                                    onClick={handleConfirmDelete}
+                                >
+                                    {deleting ? 'Deleting...' : 'Confirm Delete'}
+                                </Button>
+                            </div>
+                        </div>
+                    )}
 
                     <div className="mt-6 grid grid-cols-2 gap-3 border-t border-slate-100 pt-5 sm:grid-cols-3 lg:grid-cols-6">
                         {[

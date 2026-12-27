@@ -11,7 +11,7 @@ import type { Paginated, ProjectListItem, ProjectStatus, SelectOption } from '@/
 
 interface ProjectsIndexProps {
     projects: Paginated<ProjectListItem>;
-    filters: { search: string; status: string };
+    filters: { search: string; status: string; include_archived: boolean };
     statuses: SelectOption<ProjectStatus>[];
     canCreate: boolean;
 }
@@ -32,15 +32,21 @@ export default function ProjectsIndex({
 }: ProjectsIndexProps) {
     const [search, setSearch] = useState(filters.search);
     const [status, setStatus] = useState(filters.status);
+    const [includeArchived, setIncludeArchived] = useState(filters.include_archived);
 
     const handleFilter = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
-        router.get('/projects', { search, status }, { preserveState: true, replace: true });
+        router.get(
+            '/projects',
+            { search, status, include_archived: includeArchived ? 1 : undefined },
+            { preserveState: true, replace: true },
+        );
     };
 
     const handleReset = () => {
         setSearch('');
         setStatus('');
+        setIncludeArchived(false);
         router.get('/projects', {}, { replace: true });
     };
 
@@ -63,8 +69,11 @@ export default function ProjectsIndex({
                 </div>
 
                 <Card className="p-4">
-                    <form onSubmit={handleFilter} className="grid grid-cols-1 gap-3 md:grid-cols-12">
-                        <div className="relative md:col-span-6">
+                    <form
+                        onSubmit={handleFilter}
+                        className="grid grid-cols-1 gap-3 md:grid-cols-12 md:items-center"
+                    >
+                        <div className="relative md:col-span-5">
                             <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-slate-400" />
                             <Input
                                 value={search}
@@ -73,13 +82,13 @@ export default function ProjectsIndex({
                                 className="pl-9"
                             />
                         </div>
-                        <div className="md:col-span-3">
+                        <div className="md:col-span-2">
                             <select
                                 value={status}
                                 onChange={(e) => setStatus(e.target.value)}
                                 className="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none"
                             >
-                                <option value="">All statuses</option>
+                                <option value="">Active &amp; open</option>
                                 {statuses.map((s) => (
                                     <option key={s.value} value={s.value}>
                                         {s.label}
@@ -87,6 +96,28 @@ export default function ProjectsIndex({
                                 ))}
                             </select>
                         </div>
+                        <label className="flex cursor-pointer items-center gap-2 text-xs text-slate-600 md:col-span-2">
+                            <input
+                                type="checkbox"
+                                checked={includeArchived}
+                                disabled={status !== ''}
+                                onChange={(e) => {
+                                    const checked = e.target.checked;
+                                    setIncludeArchived(checked);
+                                    router.get(
+                                        '/projects',
+                                        {
+                                            search,
+                                            status,
+                                            include_archived: checked ? 1 : undefined,
+                                        },
+                                        { preserveState: true, replace: true },
+                                    );
+                                }}
+                                className="h-4 w-4 rounded border-slate-300 text-indigo-600"
+                            />
+                            Show archived
+                        </label>
                         <div className="flex gap-2 md:col-span-3">
                             <Button type="submit" className="flex-1">
                                 Filter

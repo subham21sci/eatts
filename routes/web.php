@@ -51,7 +51,7 @@ Route::middleware(['auth', 'active'])->group(function (): void {
         ->name('attendance.corrections.store');
     Route::get('/attendance/{attendanceSession}', [AttendanceController::class, 'show'])->name('attendance.show');
 
-    Route::resource('projects', ProjectController::class)->except(['destroy']);
+    Route::resource('projects', ProjectController::class);
     Route::post('/projects/{project}/archive', [ProjectArchiveController::class, 'store'])->name('projects.archive');
     Route::post('/projects/{project}/members', [ProjectMemberController::class, 'store'])->name('projects.members.store');
     Route::delete('/projects/{project}/members/{member}', [ProjectMemberController::class, 'destroy'])
@@ -64,6 +64,7 @@ Route::middleware(['auth', 'active'])->group(function (): void {
     Route::get('/tasks/{task}', [TaskController::class, 'show'])->name('tasks.show');
     Route::get('/tasks/{task}/edit', [TaskController::class, 'edit'])->name('tasks.edit');
     Route::put('/tasks/{task}', [TaskController::class, 'update'])->name('tasks.update');
+    Route::delete('/tasks/{task}', [TaskController::class, 'destroy'])->name('tasks.destroy');
     Route::post('/tasks/{task}/assignments', [TaskAssignmentController::class, 'store'])->name('tasks.assignments.store');
     Route::post('/tasks/{task}/status', [TaskStatusController::class, 'store'])->name('tasks.status.store');
     Route::post('/tasks/{task}/comments', [TaskCommentController::class, 'store'])->name('tasks.comments.store');

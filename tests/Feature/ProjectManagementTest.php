@@ -72,8 +72,14 @@ class ProjectManagementTest extends TestCase
         $this->assertNotNull($project->archived_at);
         $this->assertDatabaseHas('audit_logs', ['event' => 'project.archived', 'auditable_id' => $project->id]);
 
-        // Physical delete route must not exist.
-        $this->actingAs($admin)->delete("/projects/{$project->id}")->assertStatus(405);
+        // Empty project can be safely deleted by admin with an audit log entry.
+        $this->actingAs($admin)
+            ->delete("/projects/{$project->id}")
+            ->assertRedirect(route('projects.index'))
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseMissing('projects', ['id' => $project->id]);
+        $this->assertDatabaseHas('audit_logs', ['event' => 'project.deleted', 'auditable_id' => $project->id]);
     }
 
     public function test_manager_only_sees_assigned_or_created_projects_while_admin_sees_all(): void
