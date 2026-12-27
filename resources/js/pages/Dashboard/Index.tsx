@@ -50,9 +50,9 @@ export default function Dashboard({ metrics, profile, serverUtcNow }: DashboardP
                             </p>
                         </div>
                         <div className="flex flex-wrap items-center gap-2">
-                            {user?.roles.map((role) => (
+                            {(user?.roleLabels ?? user?.roles ?? []).map((role) => (
                                 <Badge key={role} tone="info">
-                                    <span className="capitalize">{role}</span>
+                                    <span>{role}</span>
                                 </Badge>
                             ))}
                             <Badge tone="success">Active</Badge>

@@ -37,7 +37,7 @@ class EmployeeController extends Controller
         $query = Employee::query()
             ->with([
                 'user:id,name,email,is_active',
-                'user.roles:id,name',
+                'user.roles:id,name,display_name,is_active',
                 'department:id,name,code',
                 'manager:id,user_id,employee_code',
                 'manager.user:id,name',
@@ -126,7 +126,7 @@ class EmployeeController extends Controller
 
         $employee->load([
             'user:id,name,email,is_active,deactivated_at,created_at',
-            'user.roles:id,name',
+            'user.roles:id,name,display_name,is_active',
             'department:id,name,code',
             'manager:id,user_id,employee_code',
             'manager.user:id,name',
@@ -140,10 +140,16 @@ class EmployeeController extends Controller
         return Inertia::render('Employees/Show', [
             'employee' => [
                 'id' => $employee->id,
+                'user_id' => $employee->user_id,
                 'employee_code' => $employee->employee_code,
                 'name' => $employee->user->name,
                 'email' => $employee->user->email,
                 'role' => $employee->user->getRoleNames()->first(),
+                'roles' => $employee->user->roles->map(static fn ($role): array => [
+                    'name' => $role->name,
+                    'display_name' => $role->displayLabel(),
+                    'is_active' => $role->isActive(),
+                ])->values()->all(),
                 'job_title' => $employee->job_title,
                 'default_work_mode' => $employee->default_work_mode->value,
                 'joined_on' => $employee->joined_on?->toDateString(),
@@ -166,21 +172,30 @@ class EmployeeController extends Controller
             ],
             'canUpdate' => $viewer->can('update', $employee),
             'canDeactivate' => $viewer->can('deactivate', $employee),
+            'canManageAccess' => $viewer->can(PermissionName::UserAccessView->value),
         ]);
     }
 
-    public function edit(Employee $employee): Response
+    public function edit(Request $request, Employee $employee): Response
     {
         Gate::authorize('update', $employee);
 
-        $employee->load(['user:id,name,email', 'user.roles:id,name']);
+        $employee->load(['user:id,name,email', 'user.roles:id,name,display_name,is_active']);
+
+        /** @var User $viewer */
+        $viewer = $request->user();
 
         return Inertia::render('Employees/Edit', [
             'employee' => [
                 'id' => $employee->id,
+                'user_id' => $employee->user_id,
                 'name' => $employee->user->name,
                 'email' => $employee->user->email,
-                'role' => $employee->user->getRoleNames()->first() ?? RoleName::Employee->value,
+                'roles' => $employee->user->roles->map(static fn ($role): array => [
+                    'name' => $role->name,
+                    'display_name' => $role->displayLabel(),
+                    'is_active' => $role->isActive(),
+                ])->values()->all(),
                 'employee_code' => $employee->employee_code,
                 'department_id' => $employee->department_id,
                 'manager_id' => $employee->manager_id,
@@ -189,6 +204,7 @@ class EmployeeController extends Controller
                 'joined_on' => $employee->joined_on?->toDateString() ?? '',
                 'is_active' => $employee->is_active,
             ],
+            'canManageAccess' => $viewer->can(PermissionName::UserAccessView->value),
             ...$this->formOptions($employee->id),
         ]);
     }

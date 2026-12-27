@@ -19,7 +19,7 @@ class DashboardController extends Controller
     {
         /** @var User $user */
         $user = $request->user();
-        $user->loadMissing(['employee.department:id,name,code', 'employee.manager.user:id,name', 'roles:id,name']);
+        $user->loadMissing(['employee.department:id,name,code', 'employee.manager.user:id,name', 'roles:id,name,display_name,is_active']);
 
         $metrics = [];
 

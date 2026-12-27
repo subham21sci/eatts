@@ -13,7 +13,9 @@ export interface AuthUser {
     name: string;
     email: string;
     is_active: boolean;
-    roles: RoleName[];
+    isSuperAdmin?: boolean;
+    roles: string[];
+    roleLabels?: string[];
     permissions: string[];
     employee: AuthEmployeeSummary | null;
 }
@@ -79,12 +81,20 @@ export interface EmployeeListItem {
     is_active: boolean;
 }
 
+export interface EmployeeRoleBadge {
+    name: string;
+    display_name: string;
+    is_active: boolean;
+}
+
 export interface EmployeeDetail {
     id: number;
+    user_id?: number;
     employee_code: string;
     name: string;
     email: string;
     role: RoleName | null;
+    roles?: EmployeeRoleBadge[];
     job_title: string | null;
     default_work_mode: WorkMode;
     joined_on: string | null;
@@ -314,6 +324,149 @@ export interface DailyReportListItem {
     employee_code?: string;
     employee_name?: string;
     can_review?: boolean;
+}
+
+export interface RoleListItem {
+    id: number;
+    name: string;
+    display_name: string;
+    description: string | null;
+    guard_name: string;
+    permissions_count: number;
+    users_count: number;
+    is_active: boolean;
+    is_system: boolean;
+    is_super_admin: boolean;
+    created_at: string | null;
+    can_edit: boolean;
+    can_deactivate: boolean;
+    can_activate: boolean;
+}
+
+export interface RolePermissionOption {
+    id: number;
+    name: string;
+    display_name: string;
+    description: string | null;
+    is_active: boolean;
+    is_system: boolean;
+    is_assigned: boolean;
+    can_assign: boolean;
+    can_remove: boolean;
+}
+
+export interface RolePermissionModule {
+    module: string;
+    label: string;
+    permissions: RolePermissionOption[];
+}
+
+export interface RoleAssignedUser {
+    id: number;
+    name: string;
+    email: string;
+    is_active: boolean;
+}
+
+export interface PermissionListItem {
+    id: number;
+    name: string;
+    display_name: string;
+    module: string;
+    module_label: string;
+    description: string | null;
+    guard_name: string;
+    roles_count: number;
+    direct_users_count: number;
+    is_active: boolean;
+    is_system: boolean;
+    can_edit: boolean;
+}
+
+export interface PermissionRoleUsage {
+    id: number;
+    name: string;
+    display_name: string;
+    is_active: boolean;
+    is_system: boolean;
+    users_count: number;
+}
+
+export interface PermissionUserUsage {
+    id: number;
+    name: string;
+    email: string;
+    is_active: boolean;
+    via_roles?: Array<{
+        name: string;
+        display_name: string;
+        is_active: boolean;
+    }>;
+}
+
+export interface UserAccessListItem {
+    id: number;
+    name: string;
+    email: string;
+    employee_code: string | null;
+    is_active: boolean;
+    roles: Array<{
+        id: number;
+        name: string;
+        display_name: string;
+        is_active: boolean;
+        is_super_admin: boolean;
+    }>;
+    direct_permissions_count: number;
+    effective_permissions_count: number;
+}
+
+export interface UserAccessRoleOption {
+    id: number;
+    name: string;
+    display_name: string;
+    description: string | null;
+    permissions_count: number;
+    is_active: boolean;
+    is_system: boolean;
+    is_super_admin: boolean;
+    is_assigned: boolean;
+    can_assign: boolean;
+    can_remove: boolean;
+}
+
+export interface UserDirectPermissionModule {
+    module: string;
+    label: string;
+    permissions: Array<RolePermissionOption & { is_inherited: boolean }>;
+}
+
+export interface UserEffectivePermissionItem {
+    id: number;
+    name: string;
+    display_name: string;
+    module: string;
+    module_label: string;
+    description: string | null;
+    sources: Array<{
+        type: string;
+        label: string;
+        role_id?: number;
+        role_name?: string;
+    }>;
+}
+
+export interface UserAccessHistoryItem {
+    id: number;
+    event: string;
+    actor: {
+        id: number;
+        name: string;
+        email: string;
+    } | null;
+    old_values: Record<string, unknown> | null;
+    new_values: Record<string, unknown> | null;
+    created_at: string | null;
 }
 
 

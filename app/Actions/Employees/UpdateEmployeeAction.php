@@ -16,10 +16,13 @@ class UpdateEmployeeAction
     public function __construct(private readonly AuditLogger $auditLogger) {}
 
     /**
+     * Updates employee profile fields only. Role assignments are managed
+     * separately via Access Control -> User Access so multi-role and
+     * direct-permission configurations are never accidentally overwritten.
+     *
      * @param  array{
      *     name: string,
      *     email: string,
-     *     role: string,
      *     employee_code: string,
      *     department_id?: int|null,
      *     manager_id?: int|null,
@@ -31,15 +34,13 @@ class UpdateEmployeeAction
     public function handle(Employee $employee, array $data, User $actor): Employee
     {
         return DB::transaction(function () use ($employee, $data, $actor): Employee {
-            $employee->loadMissing(['user.roles']);
+            $employee->loadMissing(['user']);
             $user = $employee->user;
-            $previousRole = $user->getRoleNames()->first();
 
             $oldValues = [
                 'employee_code' => $employee->employee_code,
                 'name' => $user->name,
                 'email' => $user->email,
-                'role' => $previousRole,
                 'department_id' => $employee->department_id,
                 'manager_id' => $employee->manager_id,
                 'job_title' => $employee->job_title,
@@ -51,8 +52,6 @@ class UpdateEmployeeAction
                 'name' => $data['name'],
                 'email' => Str::lower($data['email']),
             ]);
-
-            $user->syncRoles([$data['role']]);
 
             $employee->update([
                 'department_id' => $data['department_id'] ?? null,
@@ -67,23 +66,12 @@ class UpdateEmployeeAction
                 'employee_code' => $employee->employee_code,
                 'name' => $user->name,
                 'email' => $user->email,
-                'role' => $data['role'],
                 'department_id' => $employee->department_id,
                 'manager_id' => $employee->manager_id,
                 'job_title' => $employee->job_title,
                 'default_work_mode' => $employee->default_work_mode->value,
                 'joined_on' => $employee->joined_on?->toDateString(),
             ];
-
-            if ($previousRole !== $data['role']) {
-                $this->auditLogger->log(
-                    event: 'employee.role_changed',
-                    auditable: $employee,
-                    oldValues: ['role' => $previousRole],
-                    newValues: ['role' => $data['role']],
-                    actor: $actor,
-                );
-            }
 
             $this->auditLogger->log(
                 event: 'employee.updated',

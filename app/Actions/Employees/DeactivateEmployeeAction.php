@@ -7,18 +7,22 @@ namespace App\Actions\Employees;
 use App\Models\Employee;
 use App\Models\User;
 use App\Services\AuditLogger;
+use App\Services\Rbac\SuperAdminGuard;
 use DomainException;
 use Illuminate\Support\Facades\DB;
 
 class DeactivateEmployeeAction
 {
-    public function __construct(private readonly AuditLogger $auditLogger) {}
+    public function __construct(
+        private readonly AuditLogger $auditLogger,
+        private readonly SuperAdminGuard $superAdminGuard,
+    ) {}
 
     public function handle(Employee $employee, User $actor, ?string $reason = null): Employee
     {
         return DB::transaction(function () use ($employee, $actor, $reason): Employee {
             $lockedEmployee = Employee::query()
-                ->with('user')
+                ->with(['user', 'user.roles'])
                 ->whereKey($employee->id)
                 ->lockForUpdate()
                 ->firstOrFail();
@@ -29,6 +33,17 @@ class DeactivateEmployeeAction
 
             if (! $lockedEmployee->is_active) {
                 throw new DomainException('Employee is already deactivated.');
+            }
+
+            if ($lockedEmployee->user->isSuperAdmin()) {
+                if (! $actor->isSuperAdmin()) {
+                    throw new DomainException('Only an active Super Admin can deactivate a Super Admin account.');
+                }
+
+                $this->superAdminGuard->assertNotLastActiveSuperAdmin(
+                    $lockedEmployee->user,
+                    'Cannot deactivate the last active Super Admin account.',
+                );
             }
 
             $now = now('UTC');

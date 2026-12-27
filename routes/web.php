@@ -1,5 +1,9 @@
 <?php
 
+use App\Http\Controllers\AccessControl\AccessHistoryController;
+use App\Http\Controllers\AccessControl\PermissionController;
+use App\Http\Controllers\AccessControl\RoleController;
+use App\Http\Controllers\AccessControl\UserAccessController;
 use App\Http\Controllers\Attendance\AttendanceController;
 use App\Http\Controllers\Attendance\AttendanceCorrectionController;
 use App\Http\Controllers\Attendance\BreakController;
@@ -96,6 +100,39 @@ Route::middleware(['auth', 'active'])->group(function (): void {
     Route::resource('employees', EmployeeController::class)->except(['destroy']);
     Route::post('/employees/{employee}/deactivate', [EmployeeDeactivationController::class, 'store'])
         ->name('employees.deactivate');
+
+    Route::prefix('access-control/roles')->name('access-control.roles.')->group(function (): void {
+        Route::get('/', [RoleController::class, 'index'])->name('index');
+        Route::get('/create', [RoleController::class, 'create'])->name('create');
+        Route::post('/', [RoleController::class, 'store'])->name('store');
+        Route::get('/{role}', [RoleController::class, 'show'])->name('show');
+        Route::get('/{role}/edit', [RoleController::class, 'edit'])->name('edit');
+        Route::put('/{role}', [RoleController::class, 'update'])->name('update');
+        Route::put('/{role}/permissions', [RoleController::class, 'syncPermissions'])->name('permissions.sync');
+        Route::post('/{role}/deactivate', [RoleController::class, 'deactivate'])->name('deactivate');
+        Route::post('/{role}/activate', [RoleController::class, 'activate'])->name('activate');
+    });
+
+    Route::prefix('access-control/permissions')->name('access-control.permissions.')->group(function (): void {
+        Route::get('/', [PermissionController::class, 'index'])->name('index');
+        Route::get('/create', [PermissionController::class, 'create'])->name('create');
+        Route::post('/', [PermissionController::class, 'store'])->name('store');
+        Route::get('/{permission}', [PermissionController::class, 'show'])->name('show');
+        Route::get('/{permission}/edit', [PermissionController::class, 'edit'])->name('edit');
+        Route::put('/{permission}', [PermissionController::class, 'update'])->name('update');
+        Route::post('/{permission}/deactivate', [PermissionController::class, 'deactivate'])->name('deactivate');
+        Route::post('/{permission}/activate', [PermissionController::class, 'activate'])->name('activate');
+    });
+
+    Route::prefix('access-control/users')->name('access-control.users.')->group(function (): void {
+        Route::get('/', [UserAccessController::class, 'index'])->name('index');
+        Route::get('/{user}', [UserAccessController::class, 'show'])->name('show');
+        Route::put('/{user}/roles', [UserAccessController::class, 'syncRoles'])->name('roles.sync');
+        Route::put('/{user}/permissions', [UserAccessController::class, 'syncDirectPermissions'])->name('permissions.sync');
+    });
+
+    Route::get('/access-control/history', [AccessHistoryController::class, 'index'])
+        ->name('access-control.history.index');
 
     Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
 });

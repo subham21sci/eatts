@@ -77,16 +77,17 @@ class EmployeeManagementTest extends TestCase
             ->assertSessionHasErrors(['email', 'employee_code']);
     }
 
-    public function test_admin_can_update_employee_and_role_change_is_audited(): void
+    public function test_admin_can_update_employee_without_overwriting_multiple_roles(): void
     {
         $admin = $this->makeUserWithEmployee(RoleName::Admin);
         $target = $this->makeUserWithEmployee(RoleName::Employee);
+        $target->assignRole(RoleName::Manager->value);
 
         $this->actingAs($admin)
             ->put("/employees/{$target->employee->id}", [
                 'name' => 'Promoted Name',
                 'email' => $target->email,
-                'role' => RoleName::Manager->value,
+                'role' => RoleName::Admin->value, // Ignored: roles are managed via User Access.
                 'employee_code' => $target->employee->employee_code,
                 'department_id' => $target->employee->department_id,
                 'manager_id' => null,
@@ -98,14 +99,16 @@ class EmployeeManagementTest extends TestCase
 
         $target->refresh();
         $this->assertSame('Promoted Name', $target->name);
+        $this->assertTrue($target->hasRole(RoleName::Employee->value));
         $this->assertTrue($target->hasRole(RoleName::Manager->value));
+        $this->assertFalse($target->hasRole(RoleName::Admin->value));
 
         $this->assertDatabaseHas('audit_logs', [
-            'event' => 'employee.role_changed',
+            'event' => 'employee.updated',
             'auditable_id' => $target->employee->id,
         ]);
-        $this->assertDatabaseHas('audit_logs', [
-            'event' => 'employee.updated',
+        $this->assertDatabaseMissing('audit_logs', [
+            'event' => 'employee.role_changed',
             'auditable_id' => $target->employee->id,
         ]);
     }

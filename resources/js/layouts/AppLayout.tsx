@@ -74,6 +74,37 @@ export function AppLayout({ title, children }: AppLayoutProps) {
     const canViewReports =
         permissions.includes('reports.view_any') || permissions.includes('reports.view_team');
     const canViewAuditLogs = permissions.includes('audit_logs.view');
+    const canViewRoles = permissions.includes('roles.view');
+    const canViewPermissions = permissions.includes('permissions.view');
+    const canViewUserAccess = permissions.includes('user_access.view');
+    const canViewAccessHistory = permissions.includes('access_history.view');
+
+    const accessControlNavigation = [
+        {
+            name: 'Roles',
+            href: '/access-control/roles',
+            icon: ShieldCheck,
+            visible: canViewRoles,
+        },
+        {
+            name: 'Permissions',
+            href: '/access-control/permissions',
+            icon: ShieldCheck,
+            visible: canViewPermissions,
+        },
+        {
+            name: 'User Access',
+            href: '/access-control/users',
+            icon: ShieldCheck,
+            visible: canViewUserAccess,
+        },
+        {
+            name: 'Access History',
+            href: '/access-control/history',
+            icon: ShieldCheck,
+            visible: canViewAccessHistory,
+        },
+    ].filter((item) => item.visible);
 
     const navigation = [
         { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard, visible: true },
@@ -152,7 +183,10 @@ export function AppLayout({ title, children }: AppLayoutProps) {
         return url === href || (href !== '/dashboard' && url.startsWith(`${href}/`));
     };
 
-    const primaryRole = user?.roles[0] ?? 'employee';
+    const roleLabels =
+        user?.roleLabels && user.roleLabels.length > 0
+            ? user.roleLabels
+            : (user?.roles ?? []);
 
     return (
         <>
@@ -189,7 +223,7 @@ export function AppLayout({ title, children }: AppLayoutProps) {
                         </button>
                     </div>
 
-                    <nav className="flex-1 space-y-1 px-3 py-4">
+                    <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
                         {navigation.map((item) => {
                             const Icon = item.icon;
                             const active = isActive(item.href);
@@ -210,6 +244,36 @@ export function AppLayout({ title, children }: AppLayoutProps) {
                                 </Link>
                             );
                         })}
+
+                        {accessControlNavigation.length > 0 && (
+                            <div className="pt-4">
+                                <p className="mb-1.5 px-3 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
+                                    Access Control
+                                </p>
+                                <div className="space-y-1">
+                                    {accessControlNavigation.map((item) => {
+                                        const Icon = item.icon;
+                                        const active = isActive(item.href);
+
+                                        return (
+                                            <Link
+                                                key={item.name}
+                                                href={item.href}
+                                                onClick={() => setSidebarOpen(false)}
+                                                className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition ${
+                                                    active
+                                                        ? 'bg-indigo-50 text-indigo-700'
+                                                        : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                                                }`}
+                                            >
+                                                <Icon className="h-4 w-4 shrink-0" />
+                                                {item.name}
+                                            </Link>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+                        )}
                     </nav>
 
                     <div className="border-t border-slate-200 p-4">
@@ -218,9 +282,16 @@ export function AppLayout({ title, children }: AppLayoutProps) {
                                 {user?.name}
                             </p>
                             <p className="truncate text-xs text-slate-500">{user?.email}</p>
-                            <p className="mt-1 inline-block rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium capitalize text-slate-600">
-                                {primaryRole}
-                            </p>
+                            <div className="mt-1.5 flex flex-wrap gap-1">
+                                {roleLabels.map((label) => (
+                                    <span
+                                        key={label}
+                                        className="inline-block rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600"
+                                    >
+                                        {label}
+                                    </span>
+                                ))}
+                            </div>
                         </div>
                         <Link
                             href="/logout"

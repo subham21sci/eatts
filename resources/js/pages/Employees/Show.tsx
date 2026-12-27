@@ -1,5 +1,5 @@
 import { Link, useForm, usePage } from '@inertiajs/react';
-import { Pencil, UserX } from 'lucide-react';
+import { Pencil, ShieldCheck, UserX } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 import { Badge } from '@/components/Badge';
 import { Button } from '@/components/Button';
@@ -14,12 +14,14 @@ interface EmployeeShowProps {
     employee: EmployeeDetail;
     canUpdate: boolean;
     canDeactivate: boolean;
+    canManageAccess?: boolean;
 }
 
 export default function EmployeeShow({
     employee,
     canUpdate,
     canDeactivate,
+    canManageAccess = false,
 }: EmployeeShowProps) {
     const { props } = usePage<SharedProps>();
     const displayTimezone = props.app.displayTimezone || 'Asia/Kolkata';
@@ -49,11 +51,21 @@ export default function EmployeeShow({
                                 <Badge tone={employee.is_active ? 'success' : 'danger'}>
                                     {employee.is_active ? 'Active' : 'Inactive'}
                                 </Badge>
-                                {employee.role && (
-                                    <Badge tone="info">
-                                        <span className="capitalize">{employee.role}</span>
-                                    </Badge>
-                                )}
+                                {employee.roles && employee.roles.length > 0
+                                    ? employee.roles.map((r) => (
+                                          <Badge
+                                              key={r.name}
+                                              tone={r.is_active ? 'info' : 'warning'}
+                                          >
+                                              {r.display_name}
+                                              {!r.is_active ? ' (inactive)' : ''}
+                                          </Badge>
+                                      ))
+                                    : employee.role && (
+                                          <Badge tone="info">
+                                              <span className="capitalize">{employee.role}</span>
+                                          </Badge>
+                                      )}
                             </div>
                             <p className="mt-1 text-sm text-slate-500">
                                 {employee.email} &middot;{' '}
@@ -62,6 +74,14 @@ export default function EmployeeShow({
                         </div>
 
                         <div className="flex flex-wrap gap-2">
+                            {canManageAccess && employee.user_id && (
+                                <Link href={`/access-control/users/${employee.user_id}`}>
+                                    <Button variant="secondary" size="sm">
+                                        <ShieldCheck className="h-3.5 w-3.5" />
+                                        Manage Access
+                                    </Button>
+                                </Link>
+                            )}
                             {canUpdate && (
                                 <Link href={`/employees/${employee.id}/edit`}>
                                     <Button variant="secondary" size="sm">

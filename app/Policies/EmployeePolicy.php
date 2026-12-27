@@ -52,7 +52,17 @@ class EmployeePolicy
             return false;
         }
 
-        return $employee->is_active && $employee->user_id !== $user->id;
+        if (! $employee->is_active || $employee->user_id === $user->id) {
+            return false;
+        }
+
+        $employee->loadMissing('user.roles');
+
+        if ($employee->user->isSuperAdmin() && ! $user->isSuperAdmin()) {
+            return false;
+        }
+
+        return true;
     }
 
     public function delete(User $user, Employee $employee): bool
@@ -60,8 +70,14 @@ class EmployeePolicy
         return false;
     }
 
-    public function assignRole(User $user, RoleName $role): bool
+    public function assignRole(User $user, RoleName|string $role): bool
     {
-        return $user->hasRole(RoleName::Admin->value);
+        $roleName = $role instanceof RoleName ? $role->value : $role;
+
+        if ($roleName === 'super_admin') {
+            return $user->isSuperAdmin();
+        }
+
+        return $user->can(PermissionName::UserAccessManage->value);
     }
 }

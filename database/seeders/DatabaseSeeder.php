@@ -38,7 +38,7 @@ class DatabaseSeeder extends Seeder
                 'is_active' => true,
             ],
         );
-        $adminUser->syncRoles([RoleName::Admin->value]);
+        $this->assignInitialRoleIfEmpty($adminUser, RoleName::Admin->value);
         Employee::firstOrCreate(
             ['user_id' => $adminUser->id],
             [
@@ -60,7 +60,7 @@ class DatabaseSeeder extends Seeder
                 'is_active' => true,
             ],
         );
-        $managerUser->syncRoles([RoleName::Manager->value]);
+        $this->assignInitialRoleIfEmpty($managerUser, RoleName::Manager->value);
         $managerEmployee = Employee::firstOrCreate(
             ['user_id' => $managerUser->id],
             [
@@ -82,7 +82,7 @@ class DatabaseSeeder extends Seeder
                 'is_active' => true,
             ],
         );
-        $employeeUser->syncRoles([RoleName::Employee->value]);
+        $this->assignInitialRoleIfEmpty($employeeUser, RoleName::Employee->value);
         Employee::firstOrCreate(
             ['user_id' => $employeeUser->id],
             [
@@ -95,5 +95,18 @@ class DatabaseSeeder extends Seeder
                 'is_active' => true,
             ],
         );
+    }
+
+    /**
+     * Never overwrite existing multi-role or direct-permission assignments,
+     * and never assign super_admin via DatabaseSeeder.
+     */
+    private function assignInitialRoleIfEmpty(User $user, string $roleName): void
+    {
+        if ($user->roles()->exists()) {
+            return;
+        }
+
+        $user->assignRole($roleName);
     }
 }

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Employees;
 
-use App\Enums\RoleName;
 use App\Enums\WorkMode;
 use App\Models\Employee;
 use Illuminate\Foundation\Http\FormRequest;
@@ -37,7 +36,6 @@ class UpdateEmployeeRequest extends FormRequest
                 'max:255',
                 Rule::unique('users', 'email')->ignore($employee->user_id),
             ],
-            'role' => ['required', 'string', Rule::in(RoleName::values())],
             'employee_code' => [
                 'required',
                 'string',

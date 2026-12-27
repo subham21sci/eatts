@@ -1,5 +1,7 @@
 import { Link, useForm } from '@inertiajs/react';
+import { ShieldCheck } from 'lucide-react';
 import type { FormEvent } from 'react';
+import { Badge } from '@/components/Badge';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { Input } from '@/components/Input';
@@ -8,17 +10,18 @@ import { Label } from '@/components/Label';
 import { AppLayout } from '@/layouts/AppLayout';
 import type {
     DepartmentOption,
+    EmployeeRoleBadge,
     ManagerOption,
-    RoleName,
     SelectOption,
     WorkMode,
 } from '@/types';
 
 interface EmployeeEditFormData {
     id: number;
+    user_id: number;
     name: string;
     email: string;
-    role: RoleName;
+    roles: EmployeeRoleBadge[];
     employee_code: string;
     department_id: number | null;
     manager_id: number | null;
@@ -32,21 +35,20 @@ interface EmployeeEditProps {
     employee: EmployeeEditFormData;
     departments: DepartmentOption[];
     managers: ManagerOption[];
-    roles: SelectOption<RoleName>[];
     workModes: SelectOption<WorkMode>[];
+    canManageAccess: boolean;
 }
 
 export default function EmployeeEdit({
     employee,
     departments,
     managers,
-    roles,
     workModes,
+    canManageAccess,
 }: EmployeeEditProps) {
     const { data, setData, put, processing, errors } = useForm({
         name: employee.name,
         email: employee.email,
-        role: employee.role,
         employee_code: employee.employee_code,
         department_id: employee.department_id ? String(employee.department_id) : '',
         manager_id: employee.manager_id ? String(employee.manager_id) : '',
@@ -106,22 +108,31 @@ export default function EmployeeEdit({
                         </div>
 
                         <div>
-                            <Label htmlFor="role">Role</Label>
-                            <select
-                                id="role"
-                                value={data.role}
-                                onChange={(event) =>
-                                    setData('role', event.target.value as RoleName)
-                                }
-                                className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none"
-                            >
-                                {roles.map((role) => (
-                                    <option key={role.value} value={role.value}>
-                                        {role.label}
-                                    </option>
-                                ))}
-                            </select>
-                            <InputError message={errors.role} />
+                            <Label>Assigned roles (managed via User Access)</Label>
+                            <div className="mt-1 flex flex-wrap items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
+                                {employee.roles.length === 0 ? (
+                                    <span className="text-xs text-slate-500">No roles assigned</span>
+                                ) : (
+                                    employee.roles.map((role) => (
+                                        <Badge
+                                            key={role.name}
+                                            tone={role.is_active ? 'info' : 'warning'}
+                                        >
+                                            {role.display_name}
+                                            {!role.is_active ? ' (inactive)' : ''}
+                                        </Badge>
+                                    ))
+                                )}
+                                {canManageAccess && (
+                                    <Link
+                                        href={`/access-control/users/${employee.user_id}`}
+                                        className="ml-auto inline-flex items-center gap-1 text-xs font-medium text-indigo-600 hover:text-indigo-500"
+                                    >
+                                        <ShieldCheck className="h-3.5 w-3.5" />
+                                        Manage Access
+                                    </Link>
+                                )}
+                            </div>
                         </div>
 
                         <div>

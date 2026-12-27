@@ -39,6 +39,17 @@
 - `daily_work_report_tasks`: optional task links (`UNIQUE (daily_work_report_id, task_id)`).
 - Reuses existing `approvals` table (`morphMany`, adding `changes_requested` to `ApprovalStatus` enum) and `audit_logs` table (no duplicate tables).
 
+## RBAC-2 Extensions (Dynamic Roles & Permissions Foundation)
+- `roles` extended additively with: `display_name` (`VARCHAR(120)` nullable), `description` (`TEXT` nullable), `is_active` (`BOOLEAN`, default `true`, indexed), `is_system` (`BOOLEAN`, default `false`, indexed).
+- `permissions` extended additively with: `display_name` (`VARCHAR(120)` nullable), `description` (`TEXT` nullable), `module` (`VARCHAR(60)` nullable, indexed), `is_active` (`BOOLEAN`, default `true`, indexed), `is_system` (`BOOLEAN`, default `false`, indexed).
+- Backfill marks predefined roles (`admin`, `manager`, `employee`) and all 42 existing permissions as `is_active = true`, `is_system = true`.
+- Adds 11 system RBAC permissions (`roles.{view,create,edit,deactivate}`, `permissions.{view,create,edit,deactivate}`, `user_access.{view,manage}`, `access_history.view`) and the protected `super_admin` role (`guard_name = 'web'`, `is_active = true`, `is_system = true`).
+- RBAC management permissions are assigned initially **only** to `super_admin`. No user receives `super_admin` automatically via migration or seeder; use `php artisan app:bootstrap-super-admin` once `superadmin@subhamsci.in` exists.
+- The backfill migration's `down()` method is intentionally a no-op to prevent accidental deletion of `super_admin` or role assignments.
+- **RBAC-3 (no new migrations):** Role lifecycle management reuses the extended `roles`, `permissions`, `role_has_permissions`, `model_has_roles`, and append-only `audit_logs` tables. Deactivating a role sets `roles.is_active = false` while preserving all pivot rows.
+- **RBAC-4 (no new migrations):** Permission lifecycle management reuses the extended `permissions`, `roles`, `role_has_permissions`, `model_has_permissions`, and append-only `audit_logs` tables. Deactivating a permission sets `permissions.is_active = false` while preserving all pivot rows.
+- **RBAC-5 (no new migrations):** User multi-role and additive direct permission assignment reuses `model_has_roles`, `model_has_permissions`, and `audit_logs`. Employee Edit no longer executes `syncRoles()`.
+
 ## Planned Tables (Future Phases)
 - `work_schedules`, `employee_work_schedules`
 
