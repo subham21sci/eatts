@@ -35,6 +35,13 @@
 - **Atomic switch task:** Validates target task **before** stopping the active timer inside a single `DB::transaction()`; failure rolls back with the original timer intact. Returning to a previous task always creates a new session.
 - **History & immutability:** `task_time_events` is append-only; no edit or delete endpoints exist on time sessions or events.
 
+## Implemented Rules (Weekend 5 — Daily Reports, Reporting & Reconciliation)
+- **One daily report per employee per `work_date`** (`UNIQUE (employee_id, work_date)`). Non-task activities (meetings, discussions, training) do not require a task or timer.
+- **Multi-round approval history:** Reuses existing polymorphic `approvals` table (`morphMany`). Submitted/approved reports are read-only; `changes_requested` requires a comment and re-enables editing & resubmission. No self-approval.
+- **Untracked time reconciliation:** `untracked_seconds = net_attendance_seconds - tracked_task_seconds`. Signed value preserved (never silently clamped to zero). Discrepancies (`exceeds_attendance`) and overlapping intervals (`has_overlap`) are flagged neutrally — never a productivity score.
+- **No fabricated schedule penalties:** Late arrivals and early departures are omitted until real `work_schedules` and policies exist.
+- **CSV exports:** Reuses exact report authorization & filters and neutralizes spreadsheet formula injection (`=`, `+`, `-`, `@`, `\t`, `\r`).
+
 ## Approved Rules for Upcoming Modules
 - **Task timer rule:** Strictly **one non-ended (`running` or `paused`) task timer per employee**. Switching tasks atomically stops the existing timer and starts the new one while preserving historical sessions and events.
 - **Paused time** never counts toward active working duration on a task.

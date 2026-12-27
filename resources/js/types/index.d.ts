@@ -300,5 +300,22 @@ export interface TaskTimeSummaryItem {
     finalized_seconds: number;
 }
 
+export type DailyReportStatus = 'draft' | 'submitted' | 'approved' | 'changes_requested';
+
+export interface DailyReportListItem {
+    id: number;
+    work_date: string;
+    status: DailyReportStatus;
+    submitted_at: string | null;
+    reviewed_by: string | null;
+    reviewed_at: string | null;
+    tasks_count: number;
+    is_editable?: boolean;
+    employee_code?: string;
+    employee_name?: string;
+    can_review?: boolean;
+}
+
+
 
 

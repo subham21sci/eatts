@@ -55,6 +55,10 @@ class RolesAndPermissionsSeeder extends Seeder
             PermissionName::TimeTrackingTrackOwn->value,
             PermissionName::TimeTrackingViewOwn->value,
             PermissionName::TimeTrackingViewTeam->value,
+            PermissionName::DailyReportsManageOwn->value,
+            PermissionName::DailyReportsReviewTeam->value,
+            PermissionName::ReportsViewTeam->value,
+            PermissionName::ReportsExport->value,
         ]);
 
         $employee = Role::firstOrCreate(['name' => RoleName::Employee->value, 'guard_name' => 'web']);
@@ -71,6 +75,7 @@ class RolesAndPermissionsSeeder extends Seeder
             PermissionName::TasksComment->value,
             PermissionName::TimeTrackingTrackOwn->value,
             PermissionName::TimeTrackingViewOwn->value,
+            PermissionName::DailyReportsManageOwn->value,
         ]);
 
         app(PermissionRegistrar::class)->forgetCachedPermissions();

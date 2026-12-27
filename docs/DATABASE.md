@@ -34,8 +34,12 @@
 - `task_time_sessions`: `id`, `employee_id` (FK `employees` `RESTRICT`), `task_id` (FK `tasks` `RESTRICT`), `work_date` (`DATE`, IST start date), `status` (`running`/`paused`/`stopped`), `started_at` (`DATETIME(6)` UTC), `ended_at` (`DATETIME(6)` UTC nullable), `accumulated_seconds`, `current_segment_started_at` (`DATETIME(6)` UTC nullable), `total_duration_seconds`, `active_flag` (`1` for `running` OR `paused`; `NULL` when `stopped`; `UNIQUE (employee_id, active_flag)`).
 - `task_time_events`: append-only (`created_at` only), `event_type` (`started`/`paused`/`resumed`/`stopped`/`switched`), `occurred_at` (`DATETIME(6)` UTC), `actor_user_id`, `metadata` JSON.
 
+## Weekend 5 Tables (Implemented)
+- `daily_work_reports`: `id`, `employee_id` (FK `employees` `RESTRICT`), `work_date`, `completed_work`, `work_in_progress`, `pending_work`, `blockers`, `notes`, `status` (`draft`/`submitted`/`approved`/`changes_requested`), `submitted_at` (`DATETIME(6)`), `reviewed_by` (nullable FK `users` `RESTRICT`), `reviewed_at` (`DATETIME(6)`), `UNIQUE (employee_id, work_date)`.
+- `daily_work_report_tasks`: optional task links (`UNIQUE (daily_work_report_id, task_id)`).
+- Reuses existing `approvals` table (`morphMany`, adding `changes_requested` to `ApprovalStatus` enum) and `audit_logs` table (no duplicate tables).
+
 ## Planned Tables (Future Phases)
 - `work_schedules`, `employee_work_schedules`
-- `daily_work_reports`, `daily_work_report_items`
 
 *SQLite/MySQL compatibility note:* Enum-like columns use `VARCHAR` cast via PHP enums rather than MySQL-specific `ENUM` DDL.

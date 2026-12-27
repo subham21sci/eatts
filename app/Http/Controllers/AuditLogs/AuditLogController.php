@@ -6,6 +6,8 @@ namespace App\Http\Controllers\AuditLogs;
 
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
+use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
@@ -18,10 +20,25 @@ class AuditLogController extends Controller
         Gate::authorize('viewAny', AuditLog::class);
 
         $event = trim((string) $request->string('event'));
+        $actorId = $request->integer('actor_id') ?: null;
+        $module = trim((string) $request->string('module'));
+        $from = (string) $request->string('from');
+        $to = (string) $request->string('to');
+        $displayTz = (string) config('app.display_timezone', 'Asia/Kolkata');
 
         $logs = AuditLog::query()
             ->with('actor:id,name,email')
             ->when($event !== '', fn ($query) => $query->where('event', 'like', "%{$event}%"))
+            ->when($actorId !== null, fn ($query) => $query->where('actor_user_id', $actorId))
+            ->when($module !== '', fn ($query) => $query->where('auditable_type', 'like', "%{$module}%"))
+            ->when($from !== '', function ($query) use ($from, $displayTz): void {
+                $fromUtc = CarbonImmutable::parse($from, $displayTz)->startOfDay()->utc();
+                $query->where('created_at', '>=', $fromUtc);
+            })
+            ->when($to !== '', function ($query) use ($to, $displayTz): void {
+                $toUtc = CarbonImmutable::parse($to, $displayTz)->endOfDay()->utc();
+                $query->where('created_at', '<=', $toUtc);
+            })
             ->latest('created_at')
             ->latest('id')
             ->paginate(25)
@@ -42,10 +59,33 @@ class AuditLogController extends Controller
                 'created_at' => $log->created_at?->toIso8601String(),
             ]);
 
+        $actors = User::query()
+            ->orderBy('name')
+            ->get(['id', 'name', 'email'])
+            ->map(fn (User $u): array => ['id' => $u->id, 'label' => "{$u->name} ({$u->email})"])
+            ->values()
+            ->all();
+
+        $modules = AuditLog::query()
+            ->whereNotNull('auditable_type')
+            ->distinct()
+            ->pluck('auditable_type')
+            ->map(fn (string $type): string => class_basename($type))
+            ->unique()
+            ->sort()
+            ->values()
+            ->all();
+
         return Inertia::render('AuditLogs/Index', [
             'logs' => $logs,
+            'actors' => $actors,
+            'modules' => $modules,
             'filters' => [
                 'event' => $event,
+                'actor_id' => $actorId ? (string) $actorId : '',
+                'module' => $module,
+                'from' => $from,
+                'to' => $to,
             ],
         ]);
     }

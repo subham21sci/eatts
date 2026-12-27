@@ -32,8 +32,14 @@
 - Strictly one non-ended (`running` or `paused`) timer per employee with DB unique constraint and row locking; full refresh/logout state recovery; daily IST tracked total & recent sessions.
 - Admin/Manager time history (`/time-tracking/history`) filterable by employee, project, task, and date range with task-level finalized totals (scoped strictly to authorized projects for Managers).
 
+## Current Phase Status — Weekend 5 (Implemented)
+- Daily Work Reports (`/daily-reports`) with draft/submit/changes_requested/resubmit/approve workflow reusing polymorphic `approvals` table, optional task links, and tracked time summary.
+- Manager/Admin Daily Report Review Queue (`/daily-reports/reviews`).
+- Attendance Reports (daily/weekly/monthly summaries, department/employee/date filters), Task Time Reports (employee, task est. vs actual, daily/weekly), Project Reports, and Untracked Time Reconciliation (`/reports/*`) with formula-safe CSV exports.
+- Enhanced Admin-only Audit History Viewer (`/audit-logs`) with user, action, module, and IST date-range filters plus before/after diffs.
+
 ## Upcoming Phases
-- **M5:** Daily Work Reports & Full Reporting / Analytics.
+- **M6:** Work Schedules & Production Deployment (Docker + Nginx + MySQL 8.4 + Redis).
 - **M5:** Task Time Tracking (single non-ended timer per employee).
 - **M6:** Daily Work Reports & Correction/Approval Workflow.
 - **M7:** Reporting & Analytics (IST-aligned, CSV export).

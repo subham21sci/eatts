@@ -8,12 +8,15 @@ use App\Http\Controllers\Attendance\ClockOutController;
 use App\Http\Controllers\Attendance\CorrectionDecisionController;
 use App\Http\Controllers\Attendance\TeamAttendanceController;
 use App\Http\Controllers\AuditLogs\AuditLogController;
+use App\Http\Controllers\DailyReports\DailyReportController;
+use App\Http\Controllers\DailyReports\DailyReportReviewController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Employees\EmployeeController;
 use App\Http\Controllers\Employees\EmployeeDeactivationController;
 use App\Http\Controllers\Projects\ProjectArchiveController;
 use App\Http\Controllers\Projects\ProjectController;
 use App\Http\Controllers\Projects\ProjectMemberController;
+use App\Http\Controllers\Reports\ReportController;
 use App\Http\Controllers\Tasks\TaskAssignmentController;
 use App\Http\Controllers\Tasks\TaskCommentController;
 use App\Http\Controllers\Tasks\TaskController;
@@ -68,6 +71,27 @@ Route::middleware(['auth', 'active'])->group(function (): void {
     Route::post('/time-tracking/resume', [TaskTimerActionController::class, 'resume'])->name('time-tracking.resume');
     Route::post('/time-tracking/stop', [TaskTimerActionController::class, 'stop'])->name('time-tracking.stop');
     Route::post('/time-tracking/switch', [TaskTimerActionController::class, 'switchTask'])->name('time-tracking.switch');
+
+    Route::get('/daily-reports', [DailyReportController::class, 'index'])->name('daily-reports.index');
+    Route::get('/daily-reports/create', [DailyReportController::class, 'create'])->name('daily-reports.create');
+    Route::post('/daily-reports', [DailyReportController::class, 'store'])->name('daily-reports.store');
+    Route::get('/daily-reports/reviews', [DailyReportReviewController::class, 'index'])->name('daily-reports.reviews.index');
+    Route::get('/daily-reports/{dailyReport}', [DailyReportController::class, 'show'])->name('daily-reports.show');
+    Route::get('/daily-reports/{dailyReport}/edit', [DailyReportController::class, 'edit'])->name('daily-reports.edit');
+    Route::put('/daily-reports/{dailyReport}', [DailyReportController::class, 'update'])->name('daily-reports.update');
+    Route::post('/daily-reports/{dailyReport}/submit', [DailyReportController::class, 'submit'])->name('daily-reports.submit');
+    Route::post('/daily-reports/{dailyReport}/review', [DailyReportReviewController::class, 'decide'])->name('daily-reports.review');
+
+    Route::prefix('reports')->name('reports.')->group(function (): void {
+        Route::get('/attendance', [ReportController::class, 'attendance'])->name('attendance');
+        Route::get('/attendance/export', [ReportController::class, 'attendanceExport'])->name('attendance.export');
+        Route::get('/time-tracking', [ReportController::class, 'timeTracking'])->name('time-tracking');
+        Route::get('/time-tracking/export', [ReportController::class, 'timeTrackingExport'])->name('time-tracking.export');
+        Route::get('/projects', [ReportController::class, 'projects'])->name('projects');
+        Route::get('/projects/export', [ReportController::class, 'projectsExport'])->name('projects.export');
+        Route::get('/reconciliation', [ReportController::class, 'reconciliation'])->name('reconciliation');
+        Route::get('/reconciliation/export', [ReportController::class, 'reconciliationExport'])->name('reconciliation.export');
+    });
 
     Route::resource('employees', EmployeeController::class)->except(['destroy']);
     Route::post('/employees/{employee}/deactivate', [EmployeeDeactivationController::class, 'store'])

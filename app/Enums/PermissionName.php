@@ -48,6 +48,14 @@ enum PermissionName: string
     case TimeTrackingViewTeam = 'time_tracking.view_team';
     case TimeTrackingViewAny = 'time_tracking.view_any';
 
+    case DailyReportsManageOwn = 'daily_reports.manage_own';
+    case DailyReportsReviewTeam = 'daily_reports.review_team';
+    case DailyReportsReviewAny = 'daily_reports.review_any';
+
+    case ReportsViewTeam = 'reports.view_team';
+    case ReportsViewAny = 'reports.view_any';
+    case ReportsExport = 'reports.export';
+
     case AuditLogsView = 'audit_logs.view';
 
     /**

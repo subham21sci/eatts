@@ -157,6 +157,14 @@ class Employee extends Model
     }
 
     /**
+     * @return HasMany<DailyWorkReport, $this>
+     */
+    public function dailyWorkReports(): HasMany
+    {
+        return $this->hasMany(DailyWorkReport::class);
+    }
+
+    /**
      * @param  Builder<Employee>  $query
      * @return Builder<Employee>
      */

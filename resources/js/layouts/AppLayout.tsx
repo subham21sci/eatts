@@ -1,11 +1,13 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import {
     AlertCircle,
+    BarChart3,
     CalendarClock,
     CheckCircle2,
     CheckSquare,
     ClipboardCheck,
     Clock3,
+    FileText,
     FolderKanban,
     LayoutDashboard,
     LogOut,
@@ -64,6 +66,13 @@ export function AppLayout({ title, children }: AppLayoutProps) {
     const canViewTimeHistory =
         permissions.includes('time_tracking.view_any') ||
         permissions.includes('time_tracking.view_team');
+    const canManageDailyReports =
+        permissions.includes('daily_reports.manage_own') && user?.employee !== null;
+    const canReviewDailyReports =
+        permissions.includes('daily_reports.review_any') ||
+        permissions.includes('daily_reports.review_team');
+    const canViewReports =
+        permissions.includes('reports.view_any') || permissions.includes('reports.view_team');
     const canViewAuditLogs = permissions.includes('audit_logs.view');
 
     const navigation = [
@@ -90,6 +99,24 @@ export function AppLayout({ title, children }: AppLayoutProps) {
             icon: CalendarClock,
             visible: canViewTimeHistory,
         },
+        {
+            name: 'Daily Reports',
+            href: '/daily-reports',
+            icon: FileText,
+            visible: canManageDailyReports,
+        },
+        {
+            name: 'Report Reviews',
+            href: '/daily-reports/reviews',
+            icon: ClipboardCheck,
+            visible: canReviewDailyReports,
+        },
+        {
+            name: 'Reports',
+            href: '/reports/attendance',
+            icon: BarChart3,
+            visible: canViewReports,
+        },
         { name: 'Employees', href: '/employees', icon: Users, visible: canViewEmployees },
         {
             name: 'My Profile',
@@ -106,6 +133,19 @@ export function AppLayout({ title, children }: AppLayoutProps) {
                 url === '/attendance' ||
                 url.startsWith('/attendance?') ||
                 (/^\/attendance\/\d+/.test(url) && !url.startsWith('/attendance/team'))
+            );
+        }
+
+        if (href === '/reports/attendance') {
+            return url.startsWith('/reports/');
+        }
+
+        if (href === '/daily-reports') {
+            return (
+                url === '/daily-reports' ||
+                url.startsWith('/daily-reports?') ||
+                url === '/daily-reports/create' ||
+                /^\/daily-reports\/\d+/.test(url)
             );
         }
 

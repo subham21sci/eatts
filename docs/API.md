@@ -53,4 +53,10 @@ Public registration (`/register`) is **disabled** (`404`).
 | POST | `/time-tracking/resume` | `time-tracking.resume` | `TaskTimeSessionPolicy::trackOwn` |
 | POST | `/time-tracking/stop` | `time-tracking.stop` | `TaskTimeSessionPolicy::trackOwn` |
 | POST | `/time-tracking/switch` | `time-tracking.switch` | `SwitchTaskTimerRequest` (atomic transaction) |
-| GET | `/audit-logs` | `audit-logs.index` | `AuditLogPolicy::viewAny` (Admin) |
+| GET / POST / PUT | `/daily-reports`, `/daily-reports/create`, `/daily-reports/{dailyReport}`, `/daily-reports/{dailyReport}/edit` | `daily-reports.*` | `DailyWorkReportPolicy` (draft/changes_requested editable) |
+| POST | `/daily-reports/{dailyReport}/submit` | `daily-reports.submit` | Owner only; creates new pending `Approval` row |
+| GET | `/daily-reports/reviews` | `daily-reports.reviews.index` | Admin all, Manager direct reports |
+| POST | `/daily-reports/{dailyReport}/review` | `daily-reports.review` | `ReviewDailyReportRequest` (not self; comment required for `changes_requested`) |
+| GET | `/reports/{attendance,time-tracking,projects,reconciliation}` | `reports.*` | Admin/Manager scoped |
+| GET | `/reports/{attendance,time-tracking,projects,reconciliation}/export` | `reports.*.export` | Streamed CSV with formula-injection sanitization |
+| GET | `/audit-logs` | `audit-logs.index` | `AuditLogPolicy::viewAny` (Admin; user/event/module/IST date filters) |
