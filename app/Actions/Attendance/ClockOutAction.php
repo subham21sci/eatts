@@ -14,6 +14,7 @@ use App\Models\Employee;
 use App\Models\User;
 use App\Services\Attendance\AttendanceCalculator;
 use App\Services\AuditLogger;
+use App\Services\DailyReports\DailyWorkReportEventDispatcher;
 use DomainException;
 use Illuminate\Support\Facades\DB;
 
@@ -96,6 +97,12 @@ class ClockOutAction
                     'net_work_seconds' => $netWorkSeconds,
                 ],
                 actor: $actor,
+            );
+
+            app(DailyWorkReportEventDispatcher::class)->refreshForEmployee(
+                $lockedEmployee,
+                $session->clocked_in_at,
+                $nowUtc,
             );
 
             return $session->fresh(['breaks']);

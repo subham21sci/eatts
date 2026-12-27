@@ -11,6 +11,7 @@ use App\Models\TaskTimeEvent;
 use App\Models\TaskTimeSession;
 use App\Models\User;
 use App\Services\AuditLogger;
+use App\Services\DailyReports\DailyWorkReportEventDispatcher;
 use DomainException;
 use Illuminate\Support\Facades\DB;
 
@@ -69,6 +70,12 @@ class ResumeTaskTimerAction
                 auditable: $session,
                 newValues: ['resumed_at' => $nowUtc->toIso8601String()],
                 actor: $actor,
+            );
+
+            app(DailyWorkReportEventDispatcher::class)->refreshForEmployee(
+                $lockedEmployee,
+                $session->started_at,
+                $nowUtc,
             );
 
             return $session->fresh(['task.project']);

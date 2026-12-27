@@ -14,6 +14,7 @@ use App\Models\Employee;
 use App\Models\User;
 use App\Services\Attendance\AttendanceCalculator;
 use App\Services\AuditLogger;
+use App\Services\DailyReports\DailyWorkReportEventDispatcher;
 use DomainException;
 use Illuminate\Support\Facades\DB;
 
@@ -96,6 +97,12 @@ class EndBreakAction
                     'total_break_seconds' => $totalBreakSeconds,
                 ],
                 actor: $actor,
+            );
+
+            app(DailyWorkReportEventDispatcher::class)->refreshForEmployee(
+                $lockedEmployee,
+                $break->started_at,
+                $nowUtc,
             );
 
             return $break->fresh();

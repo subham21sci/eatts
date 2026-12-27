@@ -9,6 +9,7 @@ use App\Models\Task;
 use App\Models\TaskComment;
 use App\Models\User;
 use App\Services\AuditLogger;
+use App\Services\DailyReports\DailyWorkReportEventDispatcher;
 use Illuminate\Support\Facades\DB;
 
 class AddTaskCommentAction
@@ -38,6 +39,11 @@ class AddTaskCommentAction
                 ],
                 actor: $actor,
             );
+
+            $actorEmployeeId = $actor->employee()->value('id');
+            if ($actorEmployeeId !== null) {
+                app(DailyWorkReportEventDispatcher::class)->refreshForEmployee((int) $actorEmployeeId, $comment->created_at);
+            }
 
             return $comment->load('author:id,name');
         });

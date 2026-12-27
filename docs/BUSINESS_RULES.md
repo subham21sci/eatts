@@ -45,3 +45,22 @@
 ## Approved Rules for Upcoming Modules
 - **Task timer rule:** Strictly **one non-ended (`running` or `paused`) task timer per employee**. Switching tasks atomically stops the existing timer and starts the new one while preserving historical sessions and events.
 - **Paused time** never counts toward active working duration on a task.
+
+
+## Automated Daily Work Reports & Employee Review (DWA-1)
+- **Source of truth:** `DailyWorkActivityCollector` builds a read-only factual snapshot from `attendance_sessions`, `break_sessions`, `attendance_correction_requests`, `task_assignments`, `task_time_sessions`/`task_time_events`, `task_status_histories`, and `task_comments` using the local `Asia/Kolkata` day window converted to UTC (`[dayStartUtc, dayEndUtc)`).
+- **No fabricated work:** Assigned tasks are displayed separately from `worked_tasks`. A task counts as worked on only when there is recorded timer, status-change, or comment activity on that date.
+- **Midnight splitting & overlap protection:** Closed running segments are extracted from append-only `task_time_events`, clamped to the local day window, and merged so overlapping durations are never double-counted.
+- **Incomplete timers:** Open (`running`/`paused`) timers are explicitly flagged (`has_incomplete_timer = true`, warning entry in snapshot) and are **never** silently extended to end-of-day.
+- **Idempotent generation & preservation:** `DailyWorkReportGenerator` enforces one report per employee per `work_date` inside a DB transaction with row locking and a SHA-256 `snapshot_hash`. Approved reports and their historical snapshots are **never** overwritten. Regenerations always preserve `employee_explanation`, `blockers`, `notes`, `correction_request_note`, and `manager_remarks`.
+- **Event-driven updates:** Attendance, break, correction decision, task assignment, task status, task comment, and timer actions dispatch `DailyWorkReportEventDispatcher` via `DB::afterCommit()`.
+- **Scheduled reconciliation:** `php artisan app:reconcile-daily-work-reports --days=2` runs hourly (`withoutOverlapping`) in `routes/console.php` to reconcile missed/incomplete reports safely and idempotently.
+- **Lifecycle:** `generated` → `under_employee_review` → `submitted` → `under_manager_review` → `approved` or `clarification_requested` (preserving legacy `draft` and `changes_requested` for historical manual reports). Employees can only edit review-note fields — never system-generated facts. Managers cannot self-approve.
+
+### DWA-1 Reconciliation Eligibility & Failure Isolation
+- **Eligible employees:** Reconciliation considers all active employees plus any inactive employee whose `deactivated_at` falls on or after the start of the reconciliation window (ensuring activity recorded before deactivation is reconciled without regenerating reports for long-inactive accounts).
+- **Zero-activity policy:** Employees with no attendance, timer, status-change, or comment activity on a work date are **not** auto-generated an empty report during scheduled reconciliation; they can still open one on demand via `POST /daily-reports/generate`.
+- **Attendance-only policy:** Employees with attendance but zero task timer activity receive an auto-generated report showing net attendance, breaks, and `daily_tracked_seconds = 0`.
+- **Failure isolation & diagnostics:** Errors for an individual employee-date pair are caught, logged with `employee_id`, `employee_code`, `work_date`, `error`, and `exception_class`, and do not stop reconciliation for other eligible employees. The command exits with failure status if any pair failed so cron/monitoring alerts operators.
+- **Scheduler overlap safeguard:** `app:reconcile-daily-work-reports --days=2` runs hourly with `withoutOverlapping(55)` (55-minute lock expiry matching the hourly cadence).
+- **Immediate correction updates:** `SubmitCorrectionRequestAction` dispatches `DailyWorkReportEventDispatcher::refreshForEmployee()` via `DB::afterCommit()` so `has_pending_correction` updates immediately without firing on rolled-back transactions.

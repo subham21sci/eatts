@@ -9,6 +9,7 @@ use App\Models\Task;
 use App\Models\TaskAssignment;
 use App\Models\User;
 use App\Services\AuditLogger;
+use App\Services\DailyReports\DailyWorkReportEventDispatcher;
 use DomainException;
 use Illuminate\Support\Facades\DB;
 
@@ -82,6 +83,11 @@ class SyncTaskAssignmentsAction
                 newValues: ['assignee_ids' => $targetIds],
                 actor: $actor,
             );
+
+            $dispatcher = app(DailyWorkReportEventDispatcher::class);
+            foreach ($toAdd as $employeeId) {
+                $dispatcher->refreshForEmployee($employeeId, $nowUtc);
+            }
 
             return $lockedTask->fresh(['activeAssignments.employee.user']);
         });

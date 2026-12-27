@@ -14,6 +14,7 @@ use App\Models\AttendanceSession;
 use App\Models\User;
 use App\Services\Attendance\AttendanceCalculator;
 use App\Services\AuditLogger;
+use App\Services\DailyReports\DailyWorkReportEventDispatcher;
 use DomainException;
 use Illuminate\Support\Facades\DB;
 
@@ -112,6 +113,12 @@ class SubmitCorrectionRequestAction
                     'reason' => trim($data['reason']),
                 ],
                 actor: $actor,
+            );
+
+            app(DailyWorkReportEventDispatcher::class)->refreshForEmployee(
+                $lockedSession->employee_id,
+                $lockedSession->clocked_in_at,
+                $lockedSession->clocked_out_at,
             );
 
             return $correction->fresh(['approval']);

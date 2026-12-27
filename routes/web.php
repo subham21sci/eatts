@@ -77,13 +77,16 @@ Route::middleware(['auth', 'active'])->group(function (): void {
     Route::post('/time-tracking/switch', [TaskTimerActionController::class, 'switchTask'])->name('time-tracking.switch');
 
     Route::get('/daily-reports', [DailyReportController::class, 'index'])->name('daily-reports.index');
+    Route::post('/daily-reports/generate', [DailyReportController::class, 'generate'])->name('daily-reports.generate');
     Route::get('/daily-reports/create', [DailyReportController::class, 'create'])->name('daily-reports.create');
     Route::post('/daily-reports', [DailyReportController::class, 'store'])->name('daily-reports.store');
     Route::get('/daily-reports/reviews', [DailyReportReviewController::class, 'index'])->name('daily-reports.reviews.index');
     Route::get('/daily-reports/{dailyReport}', [DailyReportController::class, 'show'])->name('daily-reports.show');
     Route::get('/daily-reports/{dailyReport}/edit', [DailyReportController::class, 'edit'])->name('daily-reports.edit');
     Route::put('/daily-reports/{dailyReport}', [DailyReportController::class, 'update'])->name('daily-reports.update');
+    Route::put('/daily-reports/{dailyReport}/review-notes', [DailyReportController::class, 'saveEmployeeReview'])->name('daily-reports.review-notes.save');
     Route::post('/daily-reports/{dailyReport}/submit', [DailyReportController::class, 'submit'])->name('daily-reports.submit');
+    Route::post('/daily-reports/{dailyReport}/start-review', [DailyReportReviewController::class, 'startReview'])->name('daily-reports.start-review');
     Route::post('/daily-reports/{dailyReport}/review', [DailyReportReviewController::class, 'decide'])->name('daily-reports.review');
 
     Route::prefix('reports')->name('reports.')->group(function (): void {

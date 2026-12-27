@@ -23,14 +23,22 @@ export default function DailyReportReviewQueue({ reports, filters }: ReviewQueue
         <AppLayout title="Report Reviews">
             <div className="space-y-5">
                 <div className="flex flex-wrap gap-2">
-                    {['submitted', 'changes_requested', 'approved', ''].map((tab) => (
+                    {[
+                        ['reviewable', 'Needs Review'],
+                        ['submitted', 'Submitted'],
+                        ['under_manager_review', 'Under Review'],
+                        ['clarification_requested', 'Clarification'],
+                        ['approved', 'Approved'],
+                        ['generated', 'Generated (Not Submitted)'],
+                        ['', 'All'],
+                    ].map(([key, label]) => (
                         <Button
-                            key={tab || 'all'}
+                            key={key || 'all'}
                             size="sm"
-                            variant={filters.status === tab ? 'primary' : 'secondary'}
-                            onClick={() => setStatus(tab)}
+                            variant={filters.status === key ? 'primary' : 'secondary'}
+                            onClick={() => setStatus(key)}
                         >
-                            <span className="capitalize">{tab.replace('_', ' ') || 'All'}</span>
+                            {label}
                         </Button>
                     ))}
                 </div>
@@ -83,7 +91,7 @@ export default function DailyReportReviewQueue({ reports, filters }: ReviewQueue
                                                     }
                                                 >
                                                     <span className="capitalize">
-                                                        {report.status.replace('_', ' ')}
+                                                        {report.status.replaceAll('_', ' ')}
                                                     </span>
                                                 </Badge>
                                             </td>

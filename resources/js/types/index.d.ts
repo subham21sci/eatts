@@ -310,12 +310,26 @@ export interface TaskTimeSummaryItem {
     finalized_seconds: number;
 }
 
-export type DailyReportStatus = 'draft' | 'submitted' | 'approved' | 'changes_requested';
+export type DailyReportStatus =
+    | 'draft'
+    | 'generated'
+    | 'under_employee_review'
+    | 'submitted'
+    | 'under_manager_review'
+    | 'approved'
+    | 'clarification_requested'
+    | 'changes_requested';
 
 export interface DailyReportListItem {
     id: number;
     work_date: string;
+    source_mode?: 'manual' | 'auto';
     status: DailyReportStatus;
+    generated_at?: string | null;
+    generation_version?: number;
+    has_incomplete_timer?: boolean;
+    has_pending_correction?: boolean;
+    daily_tracked_seconds?: number;
     submitted_at: string | null;
     reviewed_by: string | null;
     reviewed_at: string | null;
@@ -324,6 +338,148 @@ export interface DailyReportListItem {
     employee_code?: string;
     employee_name?: string;
     can_review?: boolean;
+}
+
+export interface DailyReportSnapshot {
+    schema_version: number;
+    work_date: string;
+    display_timezone: string;
+    generated_at: string;
+    has_activity: boolean;
+    attendance: Array<{
+        id: number;
+        work_date: string;
+        work_mode: string;
+        status: string;
+        clocked_in_at: string;
+        clocked_out_at: string | null;
+        gross_seconds: number;
+        break_seconds: number;
+        net_seconds: number;
+        is_incomplete: boolean;
+        corrections: Array<{
+            id: number;
+            correction_type: string;
+            status: string;
+            reason: string;
+        }>;
+    }>;
+    breaks: Array<{
+        id: number;
+        attendance_session_id: number;
+        break_type: string;
+        started_at: string;
+        ended_at: string | null;
+        duration_seconds: number;
+        is_incomplete: boolean;
+    }>;
+    assigned_tasks: Array<{
+        task_id: number;
+        title: string;
+        project_code: string;
+        project_name: string;
+        status: string;
+        priority: string;
+        assigned_at: string;
+        assigned_on_date: boolean;
+        is_active: boolean;
+    }>;
+    worked_tasks: Array<{
+        task_id: number;
+        title: string;
+        project_code: string;
+        project_name: string;
+        status: string;
+        tracked_seconds: number;
+        has_incomplete_timer: boolean;
+    }>;
+    completed_tasks: Array<{
+        task_id: number;
+        title: string;
+        project_code: string;
+        tracked_seconds: number;
+    }>;
+    in_progress_tasks: Array<{
+        task_id: number;
+        title: string;
+        project_code: string;
+        tracked_seconds: number;
+    }>;
+    blocked_tasks: Array<{
+        task_id: number;
+        title: string;
+        project_code: string;
+        tracked_seconds: number;
+    }>;
+    task_time_summary: Array<{
+        task_id: number;
+        title: string;
+        project_code: string;
+        project_name: string;
+        status: string;
+        tracked_seconds: number;
+        session_count: number;
+        has_incomplete: boolean;
+    }>;
+    incomplete_timers: Array<{
+        session_id: number;
+        task_id: number;
+        task_title: string;
+        project_code: string;
+        status: string;
+        started_at: string;
+        recorded_closed_seconds: number;
+    }>;
+    status_changes: Array<{
+        id: number;
+        task_id: number;
+        task_title: string;
+        project_code: string;
+        from_status: string | null;
+        to_status: string;
+        note: string | null;
+        changed_at: string;
+    }>;
+    comments: Array<{
+        id: number;
+        task_id: number;
+        task_title: string;
+        project_code: string;
+        comment_type: string;
+        body: string;
+        created_at: string;
+    }>;
+    blockers: Array<{
+        id: number;
+        task_id: number;
+        task_title: string;
+        project_code: string;
+        body: string;
+        created_at: string;
+    }>;
+    totals: {
+        gross_attendance_seconds: number;
+        total_break_seconds: number;
+        net_attendance_seconds: number;
+        daily_tracked_seconds: number;
+        untracked_seconds: number;
+        exceeds_attendance: boolean;
+        has_overlap: boolean;
+        has_open_attendance: boolean;
+        has_incomplete_timer: boolean;
+        has_pending_correction: boolean;
+    };
+    warnings: Array<{
+        type: string;
+        message: string;
+    }>;
+    timeline: Array<{
+        occurred_at: string;
+        category: string;
+        event: string;
+        title: string;
+        detail: string | null;
+    }>;
 }
 
 export interface RoleListItem {

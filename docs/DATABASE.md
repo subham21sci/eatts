@@ -35,7 +35,10 @@
 - `task_time_events`: append-only (`created_at` only), `event_type` (`started`/`paused`/`resumed`/`stopped`/`switched`), `occurred_at` (`DATETIME(6)` UTC), `actor_user_id`, `metadata` JSON.
 
 ## Weekend 5 Tables (Implemented)
-- `daily_work_reports`: `id`, `employee_id` (FK `employees` `RESTRICT`), `work_date`, `completed_work`, `work_in_progress`, `pending_work`, `blockers`, `notes`, `status` (`draft`/`submitted`/`approved`/`changes_requested`), `submitted_at` (`DATETIME(6)`), `reviewed_by` (nullable FK `users` `RESTRICT`), `reviewed_at` (`DATETIME(6)`), `UNIQUE (employee_id, work_date)`.
+- **Weekend 5 (daily_work_reports)** extended in **DWA-1 (no destructive changes):**
+  - Additive columns: `source_mode` (`manual`/`auto`, default `'manual'`), `generated_snapshot` (`JSON`), `snapshot_hash` (`VARCHAR(64)`), `generated_at` (`DATETIME(6)`), `generation_version` (`INT UNSIGNED`), `has_incomplete_timer` (`BOOLEAN`), `has_pending_correction` (`BOOLEAN`), `employee_explanation` (`TEXT`), `correction_request_note` (`TEXT`), `manager_remarks` (`TEXT`), `review_started_at` (`DATETIME(6)`), `manager_review_started_at` (`DATETIME(6)`).
+  - Existing manual reports stay `source_mode = 'manual'` and remain completely readable.
+  - `UNIQUE (employee_id, work_date)` enforces strictly one report per employee per local `Asia/Kolkata` work date.
 - `daily_work_report_tasks`: optional task links (`UNIQUE (daily_work_report_id, task_id)`).
 - Reuses existing `approvals` table (`morphMany`, adding `changes_requested` to `ApprovalStatus` enum) and `audit_logs` table (no duplicate tables).
 

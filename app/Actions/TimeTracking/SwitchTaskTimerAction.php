@@ -13,6 +13,7 @@ use App\Models\TaskTimeSession;
 use App\Models\User;
 use App\Services\Attendance\AttendanceCalculator;
 use App\Services\AuditLogger;
+use App\Services\DailyReports\DailyWorkReportEventDispatcher;
 use DomainException;
 use Illuminate\Support\Facades\DB;
 
@@ -129,6 +130,12 @@ class SwitchTaskTimerAction
                     'task_id' => $validatedTarget->id,
                 ],
                 actor: $actor,
+            );
+
+            app(DailyWorkReportEventDispatcher::class)->refreshForEmployee(
+                $lockedEmployee,
+                $currentSession->started_at,
+                $nowUtc,
             );
 
             return $newSession->fresh(['task.project']);

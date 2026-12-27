@@ -15,6 +15,7 @@ use App\Models\AttendanceSession;
 use App\Models\User;
 use App\Services\Attendance\AttendanceCalculator;
 use App\Services\AuditLogger;
+use App\Services\DailyReports\DailyWorkReportEventDispatcher;
 use DomainException;
 use Illuminate\Support\Facades\DB;
 
@@ -91,6 +92,12 @@ class DecideCorrectionRequestAction
                         'decision_note' => $cleanNote,
                     ],
                     actor: $decider,
+                );
+
+                app(DailyWorkReportEventDispatcher::class)->refreshForEmployee(
+                    $lockedRequest->employee_id,
+                    $lockedRequest->original_clock_in_at,
+                    $lockedRequest->original_clock_out_at,
                 );
 
                 return $lockedRequest->fresh(['approval', 'attendanceSession']);
@@ -170,6 +177,12 @@ class DecideCorrectionRequestAction
                     'decision_note' => $cleanNote,
                 ],
                 actor: $decider,
+            );
+
+            app(DailyWorkReportEventDispatcher::class)->refreshForEmployee(
+                $session->employee_id,
+                $effectiveIn,
+                $effectiveOut,
             );
 
             return $lockedRequest->fresh(['approval', 'attendanceSession']);

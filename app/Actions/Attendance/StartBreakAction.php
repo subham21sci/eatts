@@ -14,6 +14,7 @@ use App\Models\BreakSession;
 use App\Models\Employee;
 use App\Models\User;
 use App\Services\AuditLogger;
+use App\Services\DailyReports\DailyWorkReportEventDispatcher;
 use DomainException;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
@@ -91,6 +92,8 @@ class StartBreakAction
                     ],
                     actor: $actor,
                 );
+
+                app(DailyWorkReportEventDispatcher::class)->refreshForEmployee($lockedEmployee, $nowUtc);
 
                 return $break;
             });

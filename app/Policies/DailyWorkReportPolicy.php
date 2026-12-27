@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Policies;
 
-use App\Enums\DailyReportStatus;
 use App\Enums\PermissionName;
 use App\Models\DailyWorkReport;
 use App\Models\User;
@@ -66,13 +65,13 @@ class DailyWorkReportPolicy
 
     public function review(User $user, DailyWorkReport $report): bool
     {
-        if ($report->status !== DailyReportStatus::Submitted) {
+        if (! $report->isReviewable()) {
             return false;
         }
 
         $viewerEmployeeId = $user->employee()->value('id');
 
-        // Nobody can approve or request changes on their own report.
+        // Nobody can approve or request clarification/changes on their own report.
         if ($viewerEmployeeId !== null && $report->employee_id === $viewerEmployeeId) {
             return false;
         }

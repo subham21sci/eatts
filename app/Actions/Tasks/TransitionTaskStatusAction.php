@@ -11,6 +11,7 @@ use App\Models\TaskComment;
 use App\Models\TaskStatusHistory;
 use App\Models\User;
 use App\Services\AuditLogger;
+use App\Services\DailyReports\DailyWorkReportEventDispatcher;
 use DomainException;
 use Illuminate\Support\Facades\DB;
 
@@ -85,6 +86,11 @@ class TransitionTaskStatusAction
                 ],
                 actor: $actor,
             );
+
+            $actorEmployeeId = $actor->employee()->value('id');
+            if ($actorEmployeeId !== null) {
+                app(DailyWorkReportEventDispatcher::class)->refreshForEmployee((int) $actorEmployeeId, $nowUtc);
+            }
 
             return $lockedTask->fresh();
         });
