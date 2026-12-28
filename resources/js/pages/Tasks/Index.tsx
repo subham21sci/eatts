@@ -16,10 +16,14 @@ import type {
     TaskStatus,
 } from '@/types';
 
+type TaskView = 'active' | 'completed' | 'cancelled' | 'all';
+
 interface TasksIndexProps {
     tasks: Paginated<TaskListItem>;
     projects: ManagerOption[];
+    viewCounts: Record<TaskView, number>;
     filters: {
+        view: TaskView;
         status: string;
         priority: string;
         due: string;
@@ -33,6 +37,7 @@ interface TasksIndexProps {
 export default function TasksIndex({
     tasks,
     projects,
+    viewCounts,
     filters,
     statuses,
     priorities,
@@ -41,18 +46,31 @@ export default function TasksIndex({
     const [priority, setPriority] = useState(filters.priority);
     const [due, setDue] = useState(filters.due);
     const [projectId, setProjectId] = useState(filters.project_id);
-    const [includeCancelled, setIncludeCancelled] = useState(filters.include_cancelled);
+
+    const handleViewChange = (nextView: TaskView) => {
+        setStatus('');
+        router.get(
+            '/tasks',
+            {
+                view: nextView,
+                priority,
+                due,
+                project_id: projectId,
+            },
+            { preserveState: true, replace: true },
+        );
+    };
 
     const handleFilter = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         router.get(
             '/tasks',
             {
+                view: status === '' ? filters.view : undefined,
                 status,
                 priority,
                 due,
                 project_id: projectId,
-                include_cancelled: includeCancelled ? 1 : undefined,
             },
             { preserveState: true, replace: true },
         );
@@ -63,16 +81,53 @@ export default function TasksIndex({
         setPriority('');
         setDue('');
         setProjectId('');
-        setIncludeCancelled(false);
         router.get('/tasks', {}, { replace: true });
     };
+
+    const viewTabs: { key: TaskView; label: string }[] = [
+        { key: 'active', label: 'Active' },
+        { key: 'completed', label: 'Completed' },
+        { key: 'cancelled', label: 'Cancelled' },
+        { key: 'all', label: 'All' },
+    ];
 
     return (
         <AppLayout title="Tasks">
             <div className="space-y-5">
-                <p className="text-sm text-slate-500">
-                    Showing {tasks.from ?? 0}–{tasks.to ?? 0} of {tasks.total} authorized tasks.
-                </p>
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="inline-flex flex-wrap gap-1 rounded-lg border border-slate-200 bg-white p-1">
+                        {viewTabs.map((tab) => {
+                            const isActive = status === '' && filters.view === tab.key;
+
+                            return (
+                                <button
+                                    key={tab.key}
+                                    type="button"
+                                    onClick={() => handleViewChange(tab.key)}
+                                    className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition ${
+                                        isActive
+                                            ? 'bg-indigo-600 text-white'
+                                            : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                                    }`}
+                                >
+                                    <span>{tab.label}</span>
+                                    <span
+                                        className={`rounded-full px-1.5 py-0.5 text-[10px] tabular-nums ${
+                                            isActive
+                                                ? 'bg-indigo-500 text-white'
+                                                : 'bg-slate-100 text-slate-600'
+                                        }`}
+                                    >
+                                        {viewCounts[tab.key]}
+                                    </span>
+                                </button>
+                            );
+                        })}
+                    </div>
+                    <p className="text-sm text-slate-500">
+                        Showing {tasks.from ?? 0}–{tasks.to ?? 0} of {tasks.total} authorized tasks.
+                    </p>
+                </div>
 
                 <Card className="p-4">
                     <form
@@ -107,7 +162,7 @@ export default function TasksIndex({
                                 onChange={(e) => setStatus(e.target.value)}
                                 className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700"
                             >
-                                <option value="">Active &amp; completed</option>
+                                <option value="">Current tab</option>
                                 {statuses.map((s) => (
                                     <option key={s.value} value={s.value}>
                                         {s.label}
@@ -153,30 +208,6 @@ export default function TasksIndex({
                                 Reset
                             </Button>
                         </div>
-                        <label className="flex cursor-pointer items-center gap-2 text-xs text-slate-600 md:col-span-12">
-                            <input
-                                type="checkbox"
-                                checked={includeCancelled}
-                                disabled={status !== ''}
-                                onChange={(e) => {
-                                    const checked = e.target.checked;
-                                    setIncludeCancelled(checked);
-                                    router.get(
-                                        '/tasks',
-                                        {
-                                            status,
-                                            priority,
-                                            due,
-                                            project_id: projectId,
-                                            include_cancelled: checked ? 1 : undefined,
-                                        },
-                                        { preserveState: true, replace: true },
-                                    );
-                                }}
-                                className="h-4 w-4 rounded border-slate-300 text-indigo-600"
-                            />
-                            Show cancelled tasks
-                        </label>
                     </form>
                 </Card>
 
@@ -208,8 +239,13 @@ export default function TasksIndex({
                                     tasks.data.map((task) => (
                                         <tr key={task.id} className="hover:bg-slate-50/70">
                                             <td className="px-4 py-3">
-                                                <div className="font-medium text-slate-900">
-                                                    {task.title}
+                                                <div className="flex flex-wrap items-center gap-1.5 font-medium text-slate-900">
+                                                    <span>{task.title}</span>
+                                                    {task.was_reopened &&
+                                                        task.status !== 'completed' &&
+                                                        task.status !== 'cancelled' && (
+                                                            <Badge tone="warning">Reopened</Badge>
+                                                        )}
                                                 </div>
                                                 <div className="text-xs text-slate-500">
                                                     {task.assignees.length > 0

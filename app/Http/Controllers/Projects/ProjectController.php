@@ -150,11 +150,21 @@ class ProjectController extends Controller
             ])->orderBy('joined_at'),
         ]);
 
+        $taskView = (string) $request->string('task_view');
+        if (! in_array($taskView, ['active', 'completed', 'cancelled', 'all'], true)) {
+            $taskView = 'active';
+        }
+
         $tasksQuery = Task::query()
             ->where('project_id', $project->id)
             ->with([
                 'activeAssignments.employee:id,user_id,employee_code',
                 'activeAssignments.employee.user:id,name',
+            ])
+            ->withExists([
+                'statusHistories as was_reopened' => fn ($hq) => $hq
+                    ->whereIn('from_status', [TaskStatus::Completed->value, TaskStatus::Cancelled->value])
+                    ->whereNotIn('to_status', [TaskStatus::Completed->value, TaskStatus::Cancelled->value]),
             ])
             ->when(! $canManage, function ($q) use ($viewerEmployeeId): void {
                 if ($viewerEmployeeId !== null) {
@@ -163,6 +173,15 @@ class ProjectController extends Controller
                     $q->whereRaw('1 = 0');
                 }
             })
+            ->when($taskView !== 'all', fn ($q) => match ($taskView) {
+                'completed' => $q->where('status', TaskStatus::Completed->value),
+                'cancelled' => $q->where('status', TaskStatus::Cancelled->value),
+                default => $q->whereIn('status', [
+                    TaskStatus::Todo->value,
+                    TaskStatus::InProgress->value,
+                    TaskStatus::Blocked->value,
+                ]),
+            })
             ->latest('updated_at');
 
         $tasks = $tasksQuery->get()->map(fn (Task $task): array => [
@@ -170,6 +189,7 @@ class ProjectController extends Controller
             'title' => $task->title,
             'priority' => $task->priority->value,
             'status' => $task->status->value,
+            'was_reopened' => (bool) $task->was_reopened,
             'estimated_hours' => $task->estimated_hours !== null ? (string) $task->estimated_hours : null,
             'due_date' => $task->due_date?->toDateString(),
             'assignees' => $task->activeAssignments->map(fn ($assignment): array => [
@@ -231,6 +251,7 @@ class ProjectController extends Controller
                 'joined_at' => $member->joined_at->toIso8601String(),
             ])->values()->all(),
             'tasks' => $tasks,
+            'taskView' => $taskView,
             'availableEmployees' => $availableEmployees,
             'memberRoles' => array_map(
                 fn (ProjectMemberRole $role): array => ['value' => $role->value, 'label' => $role->label()],

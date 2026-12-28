@@ -238,6 +238,7 @@ export interface TaskListItem {
     title: string;
     priority: TaskPriority;
     status: TaskStatus;
+    was_reopened?: boolean;
     estimated_hours: string | null;
     due_date: string | null;
     project?: {

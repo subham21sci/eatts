@@ -27,6 +27,7 @@ interface TaskShowProps {
         description: string | null;
         priority: TaskPriority;
         status: TaskStatus;
+        was_reopened?: boolean;
         estimated_hours: string | null;
         due_date: string | null;
         created_by_name: string | null;
@@ -78,6 +79,8 @@ export default function TaskShow({
     const [showAssignEditor, setShowAssignEditor] = useState(false);
     const [confirmDelete, setConfirmDelete] = useState(false);
     const [deleting, setDeleting] = useState(false);
+
+    const isClosed = task.status === 'completed' || task.status === 'cancelled';
 
     const handleConfirmDelete = () => {
         setDeleting(true);
@@ -226,10 +229,22 @@ export default function TaskShow({
                                         {task.status.replace('_', ' ')}
                                     </span>
                                 </Badge>
+                                {task.was_reopened && !isClosed && (
+                                    <Badge tone="warning">Reopened</Badge>
+                                )}
                             </div>
                             <h2 className="mt-2 text-xl font-semibold text-slate-900">
                                 {task.title}
                             </h2>
+                            {isClosed && (
+                                <p className="mt-3 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600">
+                                    This task is {task.status}. Time tracking is stopped and
+                                    disabled.{' '}
+                                    {canUpdateStatus
+                                        ? 'Reopen it with a reason note to resume work.'
+                                        : 'Only a Manager or Admin can reopen it with a reason.'}
+                                </p>
+                            )}
                             {task.description && (
                                 <p className="mt-3 whitespace-pre-wrap text-sm text-slate-700">
                                     {task.description}
@@ -385,12 +400,16 @@ export default function TaskShow({
                                             Note{' '}
                                             {statusForm.data.status === 'blocked'
                                                 ? '(required for blocker)'
-                                                : '(optional)'}
+                                                : isClosed
+                                                  ? '(required to reopen)'
+                                                  : '(optional)'}
                                         </Label>
                                         <textarea
                                             id="status_note"
                                             rows={2}
-                                            required={statusForm.data.status === 'blocked'}
+                                            required={
+                                                statusForm.data.status === 'blocked' || isClosed
+                                            }
                                             value={statusForm.data.note}
                                             onChange={(e) =>
                                                 statusForm.setData('note', e.target.value)

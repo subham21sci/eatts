@@ -38,6 +38,7 @@ interface ProjectShowProps {
     };
     members: ProjectMemberItem[];
     tasks: TaskListItem[];
+    taskView: 'active' | 'completed' | 'cancelled' | 'all';
     availableEmployees: ManagerOption[];
     memberRoles: SelectOption<ProjectMemberRole>[];
     canUpdate: boolean;
@@ -53,6 +54,7 @@ export default function ProjectShow({
     summary,
     members,
     tasks,
+    taskView,
     availableEmployees,
     memberRoles,
     canUpdate,
@@ -223,10 +225,41 @@ export default function ProjectShow({
 
                 <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
                     <Card className="overflow-hidden lg:col-span-2">
-                        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5">
-                            <h3 className="text-sm font-semibold text-slate-900">
-                                Tasks ({tasks.length})
-                            </h3>
+                        <div className="flex flex-col gap-3 border-b border-slate-200 px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+                            <div className="flex flex-wrap items-center gap-3">
+                                <h3 className="text-sm font-semibold text-slate-900">
+                                    Tasks ({tasks.length})
+                                </h3>
+                                <div className="inline-flex flex-wrap gap-1 rounded-lg border border-slate-200 bg-slate-50 p-0.5">
+                                    {(
+                                        [
+                                            ['active', 'Active'],
+                                            ['completed', 'Completed'],
+                                            ['cancelled', 'Cancelled'],
+                                            ['all', 'All'],
+                                        ] as const
+                                    ).map(([key, label]) => (
+                                        <button
+                                            key={key}
+                                            type="button"
+                                            onClick={() =>
+                                                router.get(
+                                                    `/projects/${project.id}`,
+                                                    { task_view: key },
+                                                    { preserveState: true, preserveScroll: true, replace: true },
+                                                )
+                                            }
+                                            className={`cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium transition ${
+                                                taskView === key
+                                                    ? 'bg-white text-indigo-600 shadow-xs'
+                                                    : 'text-slate-600 hover:text-slate-900'
+                                            }`}
+                                        >
+                                            {label}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
                             {canCreateTask && project.status !== 'archived' && (
                                 <Link href={`/projects/${project.id}/tasks/create`}>
                                     <Button size="sm">
@@ -261,8 +294,15 @@ export default function ProjectShow({
                                         tasks.map((task) => (
                                             <tr key={task.id} className="hover:bg-slate-50/70">
                                                 <td className="px-4 py-3">
-                                                    <div className="font-medium text-slate-900">
-                                                        {task.title}
+                                                    <div className="flex flex-wrap items-center gap-1.5 font-medium text-slate-900">
+                                                        <span>{task.title}</span>
+                                                        {task.was_reopened &&
+                                                            task.status !== 'completed' &&
+                                                            task.status !== 'cancelled' && (
+                                                                <Badge tone="warning">
+                                                                    Reopened
+                                                                </Badge>
+                                                            )}
                                                     </div>
                                                     <div className="text-xs text-slate-500">
                                                         {task.assignees.length > 0

@@ -43,13 +43,13 @@ class TaskController extends Controller
         $due = (string) $request->string('due');
         $projectFilter = $request->integer('project_id') ?: null;
         $includeCancelled = $request->boolean('include_cancelled');
+        $view = (string) $request->string('view');
 
-        $tasks = Task::query()
-            ->with([
-                'project:id,code,name',
-                'activeAssignments.employee:id,user_id,employee_code',
-                'activeAssignments.employee.user:id,name',
-            ])
+        if (! in_array($view, ['active', 'completed', 'cancelled', 'all'], true)) {
+            $view = $includeCancelled ? 'all' : 'active';
+        }
+
+        $baseQuery = Task::query()
             ->when(! $canViewAny, function ($query) use ($user, $canCreateTasks, $employeeId): void {
                 $query->where(function ($sub) use ($user, $canCreateTasks, $employeeId): void {
                     if ($employeeId !== null) {
@@ -70,14 +70,49 @@ class TaskController extends Controller
                     }
                 });
             })
+            ->when(in_array($priority, TaskPriority::values(), true), fn ($q) => $q->where('priority', $priority))
+            ->when($due !== '', fn ($q) => $q->whereDate('due_date', '<=', $due))
+            ->when($projectFilter !== null, fn ($q) => $q->where('project_id', $projectFilter));
+
+        $statusCounts = (clone $baseQuery)
+            ->selectRaw('status, COUNT(*) as aggregate')
+            ->groupBy('status')
+            ->pluck('aggregate', 'status');
+
+        $viewCounts = [
+            'active' => (int) ($statusCounts[TaskStatus::Todo->value] ?? 0)
+                + (int) ($statusCounts[TaskStatus::InProgress->value] ?? 0)
+                + (int) ($statusCounts[TaskStatus::Blocked->value] ?? 0),
+            'completed' => (int) ($statusCounts[TaskStatus::Completed->value] ?? 0),
+            'cancelled' => (int) ($statusCounts[TaskStatus::Cancelled->value] ?? 0),
+            'all' => (int) $statusCounts->sum(),
+        ];
+
+        $tasks = (clone $baseQuery)
+            ->with([
+                'project:id,code,name',
+                'activeAssignments.employee:id,user_id,employee_code',
+                'activeAssignments.employee.user:id,name',
+            ])
+            ->withExists([
+                'statusHistories as was_reopened' => fn ($hq) => $hq
+                    ->whereIn('from_status', [TaskStatus::Completed->value, TaskStatus::Cancelled->value])
+                    ->whereNotIn('to_status', [TaskStatus::Completed->value, TaskStatus::Cancelled->value]),
+            ])
             ->when(
                 in_array($status, TaskStatus::values(), true),
                 fn ($q) => $q->where('status', $status),
-                fn ($q) => $includeCancelled ? $q : $q->where('status', '!=', TaskStatus::Cancelled->value),
+                fn ($q) => match ($view) {
+                    'completed' => $q->where('status', TaskStatus::Completed->value),
+                    'cancelled' => $q->where('status', TaskStatus::Cancelled->value),
+                    'all' => $q,
+                    default => $q->whereIn('status', [
+                        TaskStatus::Todo->value,
+                        TaskStatus::InProgress->value,
+                        TaskStatus::Blocked->value,
+                    ]),
+                },
             )
-            ->when(in_array($priority, TaskPriority::values(), true), fn ($q) => $q->where('priority', $priority))
-            ->when($due !== '', fn ($q) => $q->whereDate('due_date', '<=', $due))
-            ->when($projectFilter !== null, fn ($q) => $q->where('project_id', $projectFilter))
             ->orderByRaw("CASE priority WHEN 'critical' THEN 1 WHEN 'high' THEN 2 WHEN 'medium' THEN 3 ELSE 4 END")
             ->orderBy('due_date')
             ->latest('updated_at')
@@ -88,6 +123,7 @@ class TaskController extends Controller
                 'title' => $task->title,
                 'priority' => $task->priority->value,
                 'status' => $task->status->value,
+                'was_reopened' => (bool) $task->was_reopened,
                 'estimated_hours' => $task->estimated_hours !== null ? (string) $task->estimated_hours : null,
                 'due_date' => $task->due_date?->toDateString(),
                 'project' => [
@@ -126,7 +162,9 @@ class TaskController extends Controller
         return Inertia::render('Tasks/Index', [
             'tasks' => $tasks,
             'projects' => $projectOptions,
+            'viewCounts' => $viewCounts,
             'filters' => [
+                'view' => $view,
                 'status' => $status,
                 'priority' => $priority,
                 'due' => $due,
@@ -201,6 +239,10 @@ class TaskController extends Controller
         $canCancel = $viewer->can('cancel', $task);
         $canReopen = $viewer->can('reopen', $task);
         $isClosed = in_array($task->status, [TaskStatus::Completed, TaskStatus::Cancelled], true);
+        $wasReopened = $task->statusHistories->contains(
+            static fn (TaskStatusHistory $history): bool => in_array($history->from_status, [TaskStatus::Completed, TaskStatus::Cancelled], true)
+                && ! in_array($history->to_status, [TaskStatus::Completed, TaskStatus::Cancelled], true),
+        );
 
         $availableStatuses = collect(TaskStatus::cases())
             ->filter(function (TaskStatus $status) use ($task, $canCancel, $canReopen, $isClosed): bool {
@@ -229,6 +271,7 @@ class TaskController extends Controller
                 'description' => $task->description,
                 'priority' => $task->priority->value,
                 'status' => $task->status->value,
+                'was_reopened' => $wasReopened,
                 'estimated_hours' => $task->estimated_hours !== null ? (string) $task->estimated_hours : null,
                 'due_date' => $task->due_date?->toDateString(),
                 'completed_at' => $task->completed_at?->toIso8601String(),
